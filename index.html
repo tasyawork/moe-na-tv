@@ -23,7 +23,9 @@
     --surface-plate: #191919;     /* base.plate */
     --surface-elevated: #232323;  /* base.elevated */
     --surface-selected: #3d3d3d;  /* base.selected */
+    --surface-white8: rgba(224,224,224,.08);    /* overlayWhite.white8 */
     --surface-white16: rgba(224,224,224,.16);   /* overlayWhite.white16 */
+    --surface-white32: rgba(224,224,224,.32);   /* overlayWhite.white32 */
     --brand: #f30745;             /* surfaceColors.brand.primary */
     --scrim-strong: rgba(0,0,0,.92);            /* scrimColors.base.strong */
     /* atom.rounding */
@@ -64,9 +66,9 @@
 
   /* ---------- фильтры ---------- */
   .filters { position: absolute; left: 0; top: 403px; width: 960px; display: flex; justify-content: center; gap: 8px; }
-  /* Nebula organism.segmentControlItem · size arlus (h40, r12, padX 12, typo 15/20/500) · style semele */
-  .chip { position: relative; height: 40px; padding: 0 12px; display: flex; align-items: center; border-radius: var(--r-medium); background: transparent; color: var(--text-primary); font: var(--typo-controlMedium); white-space: nowrap; transition: background var(--dur), color var(--dur); }
-  .chip.is-active { background: var(--surface-selected); }   /* selectedIdleFillColor */
+  /* табы (макет 560:105901 / stb-home): h40, r12, 15/20/500; вне фокуса — заливка white8 и серый текст, выбранный — white32 и белый; фокус — brand */
+  .chip { position: relative; height: 40px; padding: 0 16px; display: flex; align-items: center; border-radius: var(--r-medium); background: var(--surface-white8); color: var(--text-secondary); font: var(--typo-controlMedium); white-space: nowrap; transition: background var(--dur), color var(--dur); }
+  .chip.is-active { background: var(--surface-white32); color: var(--text-strong); }
   /* Nebula organism.bulbNew · style brand · size small 8 / medium 10 (без пульсации и тени — как в макете 3820:6853) */
   .bulbnew { position: absolute; display: block; width: 10px; height: 10px; border-radius: 5px; background: var(--brand); }
   .bulbnew.small { width: 8px; height: 8px; border-radius: 4px; }
@@ -156,7 +158,7 @@
 
   /* фокус — рамка только после первого нажатия клавиши */
   .kb .is-focus { outline: 1px solid var(--text-primary); outline-offset: 4px; }
-  /* segmentControlItem semele: фокус — брендовая заливка вместо рамки */
+  /* фокус таба — брендовая заливка (focusedFillColor) */
   .kb .chip.is-focus { background: var(--brand); color: var(--text-strong); outline: none; }
   /* menuItem: outlineThickness 1, outlineOffset 2, focusedOutlineColor tbilisi; unselectedFocusedFillColor */
   .kb .mi.is-focus { outline-offset: 2px; }
@@ -210,14 +212,14 @@
   /* ---------- Главная: табы + две галереи ---------- */
   .home { position: absolute; inset: 0; }
   .hpage { position: absolute; left: 0; top: 0; width: 960px; transition: transform .38s cubic-bezier(.2,.7,.2,1); }
-  /* макет stb-home (560:105473): cpb y0 → табы y392 → галереи y472 / y734; карточки 224 */
+  /* макет stb-home (560:105473): cpb y0 → табы y392 → галереи y472 / y763; карточки крупные — 276 (постер 276×155), как в исходном прототипе */
   .htabs { position: absolute; left: 0; top: 392px; width: 960px; display: flex; justify-content: center; gap: 8px; }
-  .chip.promo { background: linear-gradient(90deg, #74211d, #500d66); }   /* не Nebula: промо-фильтр «Амедиатека за 1 ₽» из макета */
+  .chip.promo { background: linear-gradient(90deg, #74211d, #500d66); color: var(--text-strong); }   /* не Nebula: промо-фильтр «Амедиатека за 1 ₽» из макета */
   .hrow { position: absolute; left: 0; width: 960px; }
   /* заголовок галереи — blockHeader: titleTextColor tbilisi, typo headerXxsmall */
   .hrow .hh { position: absolute; left: 68px; top: 0; font: var(--typo-headerXxsmall); color: var(--text-primary); }
   .htrack { position: absolute; left: 68px; top: 44px; display: flex; gap: 16px; transition: transform .38s cubic-bezier(.2,.7,.2,1); }
-  .htrack > * { flex: none; width: 224px; }
+  .htrack > * { flex: none; width: 276px; }
   /* мета «хотели посмотреть» (560:105497): favorite 12 + 13/16 medium, textColors.info */
   .status .want { display: flex; align-items: center; gap: 4px; color: var(--text-info); }
   .status .want svg { width: 12px; height: 12px; flex: none; }
@@ -782,12 +784,12 @@
   const HOME_TABS = ['Лента', 'Сериалы', 'Фильмы', 'Моё', 'Амедиатека за 1 ₽'];
   const HOME_ROWS = [
     { t: 'Продолжить просмотр', cont: true, items: ['sem', ...TABS[0].items.slice(0, 7)], top: 472 },
-    { t: 'Новогоднее настроение', items: ['elki', 'cheb', 'moroz', 'samoir', 'elki8', 'bogat', 'nyshef', 'holop'], top: 734 },
+    { t: 'Новогоднее настроение', items: ['elki', 'cheb', 'moroz', 'samoir', 'elki8', 'bogat', 'nyshef', 'holop'], top: 763 },   // 472 + 44 + карточка 207 + 40
   ];
   // слайды промо-блока: фон BackgroundImage + лого title_image + описание из API (в макете — «Число зверя» и «История его служанки»)
   const CPB = [['c', 16071], ['c', 20527], ['c', 22145], ['c', 22861], ['c', 19375]];
-  const CPB_STEP = 860, CARD = 224, CARD_STEP = 240;
-  const HOME_SCROLL = { cpb: 0, top: -320, 1: -582 };   // сдвиг ленты: на баннерах / на табах и 1-й галерее / на 2-й галерее
+  const CPB_STEP = 860, CARD = 276, CARD_STEP = 292;
+  const HOME_SCROLL = { cpb: 0, top: -320, 1: -611 };   // сдвиг ленты: на баннерах / на табах и 1-й галерее / на 2-й галерее (заголовок на y152)
   let hf = { r: -2, i: 0 }, hTab = 0;   // r: -2 — промо-блок, -1 — табы, 0+ — галереи
   const hPos = HOME_ROWS.map(() => 0), hShift = HOME_ROWS.map(() => 0);
   const cpbEl = el('div', 'cpb'), cpbBg = el('div', 'cpb-track'), cpbFg = el('div', 'cpb-track');
