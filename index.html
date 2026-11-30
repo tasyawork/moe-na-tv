@@ -497,7 +497,7 @@
           swapImg(c.querySelector('img'), poster(d, h.api[2]));
           if (h.desc) c.querySelector('.desc span').textContent = d.synopsis || d.short_description || d.title;
           const nw = c.querySelector('.new'); if (nw) nw.hidden = !(h.fresh || (h.desc && isNew(d)));
-          const ep = c.querySelector('.ep'); if (ep) ep.textContent = meta2(h, d);
+          const ep = c.querySelector('.ep'); if (ep && !h.fresh) ep.textContent = meta2(h, d);   // у «Любимого шоу» в мете только «Новая серия»
         }).catch(() => {});
         c.addEventListener('click', () => focusAt({ z: 'hero', col: i, row: 0 }));
         return c.querySelector('.poster');
