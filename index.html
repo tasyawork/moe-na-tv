@@ -233,7 +233,6 @@
   .cpb-content { position: absolute; bottom: 34px; width: 330px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
   .cpb-logo { display: block; max-width: 330px; max-height: 164px; }
   .cpb-desc { font: var(--typo-paragraphXsmallRegular); color: var(--text-strong); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .bn-32 { height: 32px; padding: 0 16px; border-radius: var(--r-small); }   /* buttonNew size 32: height 32, rounding 8 */
 
   /* ---------- карточка контента (КК): шоу / блогер ---------- */
   .cc { position: absolute; inset: 0; background: #000; overflow: hidden; }
@@ -798,16 +797,16 @@
   const cpbBtns = CPB.map(([k, id], i) => {
     const bg = el('img', 'cpb-bg'); bg.alt = ''; bg.style.left = i * CPB_STEP + 'px'; cpbBg.appendChild(bg);
     const c = el('div', 'cpb-content', '<img class="cpb-logo" alt=""><div class="cpb-desc"></div>' +
-      '<div class="bn bn-32 bn-primary"><div class="bn-text"><div class="bn-title"><span class="bn-t">Смотреть</span></div></div></div>');   // buttonNew size 32 · primary
+      '<div class="chip">Смотреть</div>');   // тот же компонент, что и табы
     c.style.left = i * CPB_STEP + 34 + 'px'; cpbFg.appendChild(c);
-    c.querySelector('.bn').addEventListener('click', () => homeFocus({ r: -2, i }));
+    c.querySelector('.chip').addEventListener('click', () => homeFocus({ r: -2, i }));
     getInfo(k, id).then(d => {
       const b = (d.promo_images || []).find(p => p.content_format.startsWith('BackgroundImage'));
       swapImg(bg, b ? b.url : poster(d, 'h'));
       swapImg(c.querySelector('.cpb-logo'), ((d.title_image || [])[0] || {}).url);
       c.querySelector('.cpb-desc').textContent = d.short_description || d.synopsis || '';
     }).catch(() => {});
-    return c.querySelector('.bn');
+    return c.querySelector('.chip');
   });
   const hTabs = HOME_TABS.map((t, i) => {
     const e = el('div', 'chip' + (i ? '' : ' is-active') + (i === HOME_TABS.length - 1 ? ' promo' : ''), esc(t));
