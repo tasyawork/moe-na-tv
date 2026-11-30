@@ -17,6 +17,7 @@
     --text-secondary: #8f8f8f;    /* base.secondary (axum) */
     --text-tertiary: #7a7a7a;     /* base.tertiary (dublin) */
     --text-success: #00bf4c;      /* success.primary */
+    --text-info: #00a5ff;         /* info.primary (alexandria) */
     /* molecule.surfaceColors */
     --surface-page: #000000;      /* base.page */
     --surface-plate: #191919;     /* base.plate */
@@ -47,7 +48,7 @@
   body { font-family: "iviSansBase", system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
 
   /* экран ТВ 960×540 — масштабируется под окно */
-  .stage { position: fixed; inset: 0 156px 32px 0; display: flex; align-items: center; justify-content: center; }
+  .stage { position: fixed; inset: 0 200px 32px 0; display: flex; align-items: center; justify-content: center; }   /* справа место под панель режимов */
   .tv { position: relative; width: 960px; height: 540px; flex: none; background: var(--surface-page); color: var(--text-primary); overflow: hidden; transform-origin: center center; }
 
   .page { position: absolute; left: 0; top: 0; width: 960px; height: 1500px; transition: transform .38s cubic-bezier(.2,.7,.2,1); will-change: transform; }
@@ -142,11 +143,12 @@
   .side .block { position: absolute; left: 12px; top: 24px; width: 40px; height: 492px; }
   .side .logo { position: absolute; left: 0; top: 0; width: 40px; height: 40px; padding: 4px; }
   .side .logo img { width: 32px; height: 32px; display: block; }
-  .side .ctl { position: absolute; left: 0; top: 130px; display: flex; flex-direction: column; gap: 8px; }   /* (492 − 5×40 − 4×8) / 2 = 130 — mainBlockGravityY center */
+  .side .ctl { position: absolute; left: 0; top: 130px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }   /* mainItemGravityX start: пункт по ширине текста */   /* (492 − 5×40 − 4×8) / 2 = 130 — mainBlockGravityY center */
   .side .bottom { position: absolute; left: 0; top: 452px; }
   /* Nebula organism.menuItem · style filled · typo medium · assetType icon / avatar */
-  .mi { position: relative; width: 40px; height: 40px; border-radius: var(--r-pill); display: flex; align-items: center; justify-content: center; transition: background var(--dur); }
+  .mi { position: relative; width: 40px; height: 40px; border-radius: var(--r-pill); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); transition: background var(--dur), color var(--dur); }   /* unselectedIdleTitleTextColor; иконка — тем же цветом */
   .mi.is-selected { background: var(--surface-selected); }   /* selectedIdleFillColor */
+  .mi.is-selected, .mi.is-focus { color: var(--text-strong); }   /* selected / focused TitleTextColor */
   .mi img { display: block; }
   .mi .ava { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; }   /* avatarIsFullyRounded */
   /* бейдж-счётчик: menuItem.textBadge (h18, minW 18, r9, pad 1/4, brand, 13/16/500) */
@@ -197,25 +199,39 @@
   .side.open::before { background: linear-gradient(90deg, #000 50%, rgba(0,0,0,.7) 75%, rgba(0,0,0,0)); }
   .mi { pointer-events: auto; cursor: pointer; gap: 8px; }   /* menuItem gapX 8 */
   .mi .ic { flex: none; width: 16px; display: flex; justify-content: center; }   /* leftIcon 16×16 */
-  .mi .ic img { opacity: .72; }   /* unselectedIdleLeftIconOpacity */
-  .mi.is-selected .ic img, .mi.is-focus .ic img { opacity: 1; }
-  .mi .lb { display: none; font: var(--typo-controlMedium); color: var(--text-secondary); white-space: nowrap; }   /* unselectedIdleTitleTextColor */
+  .mi .ic i { display: block; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }   /* иконка красится цветом текста */
+  .mi .lb { display: none; font: var(--typo-controlMedium); white-space: nowrap; }
   .mi .bulbnew { left: 24px; top: 7px; }   /* BulbNew у «Моё» — всегда */
   .side.open .mi { width: auto; justify-content: flex-start; padding: 0 12px; }   /* assetType icon: padX 12 */
   .side.open #ava { padding: 0 8px 0 4px; }   /* assetType avatar: padX 4 + titleOffsetRight 8 */
   .side.open .mi .lb { display: block; }
-  .side.open .mi.is-selected .lb, .side.open .mi.is-focus .lb { color: var(--text-strong); }
   .side.open .mi .bulbnew { position: static; align-self: flex-start; margin: 8px 0 0 -4px; }
 
   /* ---------- Главная: табы + две галереи ---------- */
   .home { position: absolute; inset: 0; }
   .hpage { position: absolute; left: 0; top: 0; width: 960px; transition: transform .38s cubic-bezier(.2,.7,.2,1); }
-  .htabs { position: absolute; left: 68px; top: 32px; display: flex; gap: 8px; }
+  /* макет stb-home (560:105473): cpb y0 → табы y392 → галереи y472 / y734; карточки 224 */
+  .htabs { position: absolute; left: 0; top: 392px; width: 960px; display: flex; justify-content: center; gap: 8px; }
+  .chip.promo { background: linear-gradient(90deg, #74211d, #500d66); }   /* не Nebula: промо-фильтр «Амедиатека за 1 ₽» из макета */
   .hrow { position: absolute; left: 0; width: 960px; }
   /* заголовок галереи — blockHeader: titleTextColor tbilisi, typo headerXxsmall */
   .hrow .hh { position: absolute; left: 68px; top: 0; font: var(--typo-headerXxsmall); color: var(--text-primary); }
-  .htrack { position: absolute; left: 68px; top: 36px; display: flex; gap: 16px; transition: transform .38s cubic-bezier(.2,.7,.2,1); }
-  .htrack > * { flex: none; width: 276px; }
+  .htrack { position: absolute; left: 68px; top: 44px; display: flex; gap: 16px; transition: transform .38s cubic-bezier(.2,.7,.2,1); }
+  .htrack > * { flex: none; width: 224px; }
+  /* мета «хотели посмотреть» (560:105497): favorite 12 + 13/16 medium, textColors.info */
+  .status .want { display: flex; align-items: center; gap: 4px; color: var(--text-info); }
+  .status .want svg { width: 12px; height: 12px; flex: none; }
+
+  /* ---------- cpb — промо-блок с баннерами (cpb 560:105571): слайды 852×368, шаг 860, отступ 54 ---------- */
+  .cpb { position: absolute; left: 0; top: 0; width: 960px; height: 368px; overflow: hidden; }
+  .cpb-track { position: absolute; left: 54px; top: 0; height: 368px; transition: transform .38s cubic-bezier(.2,.7,.2,1); }
+  .cpb-bg { position: absolute; top: 0; width: 852px; height: 368px; object-fit: cover; object-position: center 30%; background: var(--surface-plate); }
+  .cpb-left { position: absolute; left: 0; top: 0; width: 200px; height: 368px; background: linear-gradient(270deg, rgba(0,0,0,0) 0%, #000 73%, #000 100%); }
+  .cpb-bottom { position: absolute; left: 0; top: 222px; width: 960px; height: 146px; background: linear-gradient(180deg, rgba(0,0,0,0), #000); }
+  .cpb-content { position: absolute; bottom: 34px; width: 330px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+  .cpb-logo { display: block; max-width: 330px; max-height: 164px; }
+  .cpb-desc { font: var(--typo-paragraphXsmallRegular); color: var(--text-strong); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .bn-32 { height: 32px; padding: 0 16px; border-radius: var(--r-small); }   /* buttonNew size 32: height 32, rounding 8 */
 
   /* ---------- карточка контента (КК): шоу / блогер ---------- */
   .cc { position: absolute; inset: 0; background: #000; overflow: hidden; }
@@ -257,11 +273,12 @@
   .cc .ep span { position: absolute; right: 4px; top: 4px; padding: 2px 6px; border-radius: var(--r-small); background: rgba(0,0,0,.48); color: var(--text-strong); font: var(--typo-controlXsmall); }
 
   /* ---------- переключатели прототипа справа от ТВ ---------- */
-  .proto { position: fixed; right: 16px; top: 50%; transform: translateY(-50%); width: 132px; display: flex; flex-direction: column; gap: 6px; }
-  .proto .vt { font-size: 12px; color: rgba(255,255,255,.4); padding: 8px 0 0 2px; }
-  .proto button { font: inherit; font-size: 13px; text-align: left; color: rgba(255,255,255,.6); background: rgba(255,255,255,.08); border: 0; border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+  /* left выставляет fit(): панель прилипает к правому краю ТВ снаружи */
+  .proto { position: fixed; left: 0; top: 50%; transform: translateY(-50%); width: 168px; display: flex; flex-direction: column; gap: 8px; }
+  .proto .vt { font-size: 13px; font-weight: 500; color: rgba(255,255,255,.48); padding: 8px 0 0 2px; }
+  .proto button { font: inherit; font-size: 15px; line-height: 20px; font-weight: 500; text-align: left; color: rgba(255,255,255,.64); background: rgba(255,255,255,.08); border: 0; border-radius: 12px; padding: 12px 16px; cursor: pointer; }
   .proto button.on { background: rgba(255,255,255,.28); color: #fff; }
-  .proto .pg, .cc-only { display: flex; flex-direction: column; gap: 6px; }
+  .proto .pg, .cc-only { display: flex; flex-direction: column; gap: 8px; }
   .cc-only { display: none; }
   .is-cc .cc-only { display: flex; }
 </style>
@@ -323,6 +340,8 @@
     { fb: 'n-match.png', badge: ['heart.svg', 'Любимый канал'], show: ['Российская лига', '16+'], live: [64, 20] },   // live: прогресс % и «ещё N мин» на постере
     { fb: 'n-barca.png', badge: ['calendar.svg', 'Напомним 12 декабря'], status: 'Барселона - Реал Мадрид' },
     { api: ['v', 521416, 'h'], fb: 'n-smeshariki.png', badge: ['bookmark.svg', 'Хотели посмотреть'] },
+    // «Любимое шоу» (макет 589:25906): textBadgeNew white/medium с heartSolid, статус «Новая серия» + сезон/серия
+    { api: ['c', 22789, 'h'], badge: ['heart.svg', 'Любимое шоу'], fresh: true },
   ];
   const V2 = 'assets/v2/';
   const CHIPS = ['Продолжить просмотр', 'Подписки', 'Буду смотреть', 'Покупки', 'История'];
@@ -337,6 +356,7 @@
     // Главная: подборка на Новый год
     elki: T('v', 109230), elki8: T('v', 478492), cheb: T('v', 498269), moroz: T('v', 166951), samoir: T('v', 606381),
     bogat: T('v', 451158), nyshef: T('v', 513761), holop: T('v', 193673),
+    sem: T('v', 564038),   // «Семь вёрст до рассвета» — первая карточка «Продолжить просмотр» на Главной
   };
   // подборки по табам (ключи из POOL)
   const TABS = [
@@ -474,7 +494,7 @@
         if (h.api) getInfo(h.api[0], h.api[1]).then(d => {
           swapImg(c.querySelector('img'), poster(d, h.api[2]));
           if (h.desc) c.querySelector('.desc span').textContent = d.synopsis || d.short_description || d.title;
-          const nw = c.querySelector('.new'); if (nw) nw.hidden = !h.desc || !isNew(d);
+          const nw = c.querySelector('.new'); if (nw) nw.hidden = !(h.fresh || (h.desc && isNew(d)));
           const ep = c.querySelector('.ep'); if (ep) ep.textContent = meta2(h, d);
         }).catch(() => {});
         c.addEventListener('click', () => focusAt({ z: 'hero', col: i, row: 0 }));
@@ -484,7 +504,7 @@
       HERO = HERO1;
       heroTiles = HERO.map(buildTile);
     }
-    heroCols = [0, 1, 2, 3, 4].map(c => HERO.map((h, i) => ({ h, i })).filter(o => o.h.col === c).map(o => o.i)).filter(a => a.length);
+    heroCols = [...new Set(HERO.map(h => h.col))].sort((a, b) => a - b).map(c => HERO.map((h, i) => ({ h, i })).filter(o => o.h.col === c).map(o => o.i)).filter(a => a.length);
   }
   const meta2 = (h, d) => h.api[0] === 'c' ? season(d) : dur(d);
   const buildTile = h => {
@@ -531,20 +551,23 @@
     const x = r.find(q => q.episode === e) || r[0];
     return x ? { img: stillOf(x), ep: s.number + ' сезон, ' + x.episode + ' серия' } : {};
   }
-  function gridCard(key, n, cont, onClick) {
+  // want — карточка «Продолжить просмотр» для того, что хотели посмотреть: без прогресса, мета «хотели посмотреть» (560:105497)
+  const FAV12 = '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M10 5.6875V10.2188C10 10.65 9.62667 11 9.16667 11C9.01467 11 8.75 10.895 8.75 10.895L6 9.34L3.25 10.895C3.25 10.895 2.98533 11 2.83333 11C2.37333 11 2 10.65 2 10.2188V5.6875C2 1.935 2.49267 1 6 1C9.50733 1 10 1.935 10 5.6875ZM8.66667 9.38814V5.6875C8.66667 2.25 8.41467 2.25 6 2.25C3.58533 2.25 3.33333 2.25 3.33333 5.6875V9.38814L6 7.88L8.66667 9.38814Z"/></svg>';
+  function gridCard(key, n, cont, onClick, want) {
     const it = POOL[key], id = it.api[1];
     const pct = 12 + (id * 53) % 76, mins = 5 + (id * 7) % 55;          // прогресс — демо: в публичном API нет истории просмотра
     const pic = '<div class="poster"><div class="pic"><img alt="" src="' + (it.fb ? FIG + it.fb : '') + '">' +
-      (cont ? '<div class="pbar"><i style="width:' + pct + '%"></i></div><div class="left">ещё ' + mins + ' мин</div>' : '') + '</div></div>';
-    const c = el('div', cont ? 'pp' : 'kk', cont ? pic + '<div class="ttl"></div>' + STATUS : pic + '<div class="info"><div class="desc"><span></span></div>' + STATUS + '</div>');
+      (cont && !want ? '<div class="pbar"><i style="width:' + pct + '%"></i></div><div class="left">ещё ' + mins + ' мин</div>' : '') + '</div></div>';
+    const st = want ? '<div class="status"><span class="want">' + FAV12 + 'хотели посмотреть</span></div>' : STATUS;
+    const c = el('div', cont ? 'pp' : 'kk', cont ? pic + '<div class="ttl"></div>' + st : pic + '<div class="info"><div class="desc"><span></span></div>' + st + '</div>');
     c.addEventListener('click', onClick || (() => focusAt({ z: 'grid', i: n })));
     getInfo(it.api[0], it.api[1]).then(d => {
       swapImg(c.querySelector('img'), poster(d, 'h'));
-      c.querySelector('.ep').textContent = meta(it, d);
+      const ep = c.querySelector('.ep'); if (ep) ep.textContent = meta(it, d);
       if (cont) {
         c.querySelector('.ttl').textContent = d.title;
         // обложка — кадр из серии/фильма, где остановился просмотр (место остановки — демо: в публичном API нет истории)
-        contStill(it, d).then(s => { if (s.img) swapImg(c.querySelector('img'), s.img); if (s.ep) c.querySelector('.ep').textContent = s.ep; }).catch(() => {});
+        if (!want) contStill(it, d).then(s => { if (s.img) swapImg(c.querySelector('img'), s.img); if (s.ep) c.querySelector('.ep').textContent = s.ep; }).catch(() => {});
       } else {
         c.querySelector('.desc span').textContent = d.synopsis || d.short_description || d.title;
         c.querySelector('.new').hidden = !isNew(d);
@@ -618,7 +641,7 @@
 
   /* ---- меню ---- */
   const menuItems = MENU.map(m => {
-    const e = el('div', 'mi' + (m.go === 'moe' ? ' is-selected' : ''), '<span class="ic"><img alt="" width="' + m.w + '" height="' + m.h + '" src="' + FIG + m.icon + '"></span>' +
+    const e = el('div', 'mi' + (m.go === 'moe' ? ' is-selected' : ''), '<span class="ic"><i style="width:' + m.w + 'px;height:' + m.h + 'px;--ic:url(' + FIG + m.icon + ')"></i></span>' +
       '<span class="lb">' + m.lb + '</span>' + (m.dot ? bulbNew('small') : ''));
     if (m.go) e.addEventListener('click', () => go(m.go));
     ctlEl.appendChild(e); return e;
@@ -755,47 +778,78 @@
     else if (k === 'ArrowRight' || k === 'Back') go(section);   // вернуться в раздел на прежний фокус
   }
 
-  /* ---- Главная: табы + «Продолжить просмотр» + подборка на Новый год ---- */
-  const HOME_TABS = ['Главное', 'Фильмы', 'Сериалы', 'Мультфильмы', 'Спорт', 'ТВ-каналы'];
+  /* ---- Главная (макет stb-home 560:105473): промо-блок cpb → табы → «Продолжить просмотр» → подборка на Новый год ---- */
+  const HOME_TABS = ['Лента', 'Сериалы', 'Фильмы', 'Моё', 'Амедиатека за 1 ₽'];
   const HOME_ROWS = [
-    { t: 'Продолжить просмотр', cont: true, items: TABS[0].items.slice(0, 8), top: 100 },
-    { t: 'Новогоднее настроение', items: ['elki', 'cheb', 'moroz', 'samoir', 'elki8', 'bogat', 'nyshef', 'holop'], top: 375 },
+    { t: 'Продолжить просмотр', cont: true, items: ['sem', ...TABS[0].items.slice(0, 7)], top: 472 },
+    { t: 'Новогоднее настроение', items: ['elki', 'cheb', 'moroz', 'samoir', 'elki8', 'bogat', 'nyshef', 'holop'], top: 734 },
   ];
-  let hf = { r: 0, i: 0 }, hTab = 0;   // r: -1 — табы
+  // слайды промо-блока: фон BackgroundImage + лого title_image + описание из API (в макете — «Число зверя» и «История его служанки»)
+  const CPB = [['c', 16071], ['c', 20527], ['c', 22145], ['c', 22861], ['c', 19375]];
+  const CPB_STEP = 860, CARD = 224, CARD_STEP = 240;
+  const HOME_SCROLL = { cpb: 0, top: -320, 1: -582 };   // сдвиг ленты: на баннерах / на табах и 1-й галерее / на 2-й галерее
+  let hf = { r: -2, i: 0 }, hTab = 0;   // r: -2 — промо-блок, -1 — табы, 0+ — галереи
   const hPos = HOME_ROWS.map(() => 0), hShift = HOME_ROWS.map(() => 0);
+  const cpbEl = el('div', 'cpb'), cpbBg = el('div', 'cpb-track'), cpbFg = el('div', 'cpb-track');
+  cpbEl.append(cpbBg, el('div', 'cpb-left'), el('div', 'cpb-bottom'), cpbFg);
+  hpage.prepend(cpbEl);
+  const cpbBtns = CPB.map(([k, id], i) => {
+    const bg = el('img', 'cpb-bg'); bg.alt = ''; bg.style.left = i * CPB_STEP + 'px'; cpbBg.appendChild(bg);
+    const c = el('div', 'cpb-content', '<img class="cpb-logo" alt=""><div class="cpb-desc"></div>' +
+      '<div class="bn bn-32 bn-primary"><div class="bn-text"><div class="bn-title"><span class="bn-t">Смотреть</span></div></div></div>');   // buttonNew size 32 · primary
+    c.style.left = i * CPB_STEP + 34 + 'px'; cpbFg.appendChild(c);
+    c.querySelector('.bn').addEventListener('click', () => homeFocus({ r: -2, i }));
+    getInfo(k, id).then(d => {
+      const b = (d.promo_images || []).find(p => p.content_format.startsWith('BackgroundImage'));
+      swapImg(bg, b ? b.url : poster(d, 'h'));
+      swapImg(c.querySelector('.cpb-logo'), ((d.title_image || [])[0] || {}).url);
+      c.querySelector('.cpb-desc').textContent = d.short_description || d.synopsis || '';
+    }).catch(() => {});
+    return c.querySelector('.bn');
+  });
   const hTabs = HOME_TABS.map((t, i) => {
-    const e = el('div', 'chip' + (i ? '' : ' is-active'), esc(t));
+    const e = el('div', 'chip' + (i ? '' : ' is-active') + (i === HOME_TABS.length - 1 ? ' promo' : ''), esc(t));
     e.addEventListener('click', () => homeFocus({ r: -1, i }));
     $('htabs').appendChild(e); return e;
   });
   const hRows = HOME_ROWS.map((row, r) => {
     const w = el('div', 'hrow', '<div class="hh">' + esc(row.t) + '</div>'), track = el('div', 'htrack');
     w.style.top = row.top + 'px'; w.appendChild(track); hpage.appendChild(w);
-    const cards = row.items.map((k, i) => { const c = gridCard(k, i, row.cont, () => homeFocus({ r, i })); track.appendChild(c); return c; });
+    const cards = row.items.map((k, i) => { const c = gridCard(k, i, row.cont, () => homeFocus({ r, i }), k === 'sem'); track.appendChild(c); return c; });
     return { track, cards };
   });
   function homeFocus(n) {
     hf = n;
-    if (n.r < 0) { hTab = n.i; hTabs.forEach((t, i) => t.classList.toggle('is-active', i === hTab)); } else hPos[n.r] = n.i;
+    if (n.r === -1) { hTab = n.i; hTabs.forEach((t, i) => t.classList.toggle('is-active', i === hTab)); } else if (n.r >= 0) hPos[n.r] = n.i;
     document.body.classList.add('kb');
     homeRender();
   }
   function homeRender() {
     clearFocus();
-    if (hf.r < 0) hTabs[hf.i].classList.add('is-focus');
+    if (hf.r === -2) {
+      cpbBtns[hf.i].classList.add('is-focus');   // кнопка слайда в фокусе — как в макете (state=focused)
+      [cpbBg, cpbFg].forEach(t => { t.style.transform = 'translateX(' + (-hf.i * CPB_STEP) + 'px)'; });
+    } else if (hf.r === -1) hTabs[hf.i].classList.add('is-focus');
     else {
       const row = hRows[hf.r], c = row.cards[hf.i];
       c.querySelector('.poster').classList.add('is-focus'); c.classList.add('is-sel');
-      hShift[hf.r] = reveal(hShift[hf.r], hf.i * 292, 276, 68);
+      hShift[hf.r] = reveal(hShift[hf.r], hf.i * CARD_STEP, CARD, 68);
       row.track.style.transform = 'translateX(' + (-hShift[hf.r]) + 'px)';
     }
-    hpage.style.transform = 'translateY(' + (hf.r > 0 ? HOME_ROWS[0].top - HOME_ROWS[hf.r].top : 0) + 'px)';
+    hpage.style.transform = 'translateY(' + (hf.r === -2 ? HOME_SCROLL.cpb : HOME_SCROLL[hf.r] ?? HOME_SCROLL.top) + 'px)';
   }
   function homeKey(k) {
     const { r, i } = hf;
-    if (r < 0) {
+    if (r === -2) {
+      if (k === 'ArrowRight' && i < CPB.length - 1) homeFocus({ r, i: i + 1 });
+      else if (k === 'ArrowLeft') i > 0 ? homeFocus({ r, i: i - 1 }) : openMenu(1);
+      else if (k === 'ArrowDown') homeFocus({ r: -1, i: hTab });
+      return;
+    }
+    if (r === -1) {
       if (k === 'ArrowRight' && i < hTabs.length - 1) homeFocus({ r, i: i + 1 });
       else if (k === 'ArrowLeft') i > 0 ? homeFocus({ r, i: i - 1 }) : openMenu(1);
+      else if (k === 'ArrowUp' || k === 'Back') homeFocus({ r: -2, i: 0 });
       else if (k === 'ArrowDown' || k === 'Enter') homeFocus({ r: 0, i: hPos[0] });
       return;
     }
@@ -884,8 +938,9 @@
 
   /* ---- масштаб под окно ---- */
   function fit() {
-    const s = Math.min((innerWidth - 156) / 960, (innerHeight - 32 - 16) / 540);   // справа — панель переключателей
+    const s = Math.min((innerWidth - 200) / 960, (innerHeight - 32 - 16) / 540);   // справа — панель режимов
     tv.style.transform = 'scale(' + s + ')';
+    document.querySelector('.proto').style.left = tv.getBoundingClientRect().right + 16 + 'px';   // снаружи у правого края ТВ
   }
   addEventListener('resize', fit); fit();
 
