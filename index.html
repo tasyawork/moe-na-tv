@@ -73,10 +73,12 @@
   .bulbnew { position: absolute; display: block; width: 10px; height: 10px; border-radius: 5px; background: var(--brand); }
   .bulbnew.small { width: 8px; height: 8px; border-radius: 4px; }
   .chip .bulbnew { top: -2px; right: -2px; }
+  /* счётчик тайтлов в табе — бейдж buttonNew (макет 645-68833): h20, r32, pad 2/6, white32, 13/16 medium */
+  .chip .cnt { margin-left: 8px; height: 20px; padding: 2px 6px; border-radius: 32px; background: var(--surface-white32); color: var(--text-strong); font: var(--typo-controlSmall); }
 
   /* ---------- сетка «двухэтажная галерея» ---------- */
   .lower { position: absolute; left: 0; top: 476px; width: 960px; }
-  .grid { position: absolute; left: 68px; top: 0; width: 860px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+  .grid { position: absolute; left: 68px; top: 0; width: 860px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }   /* minmax(0) — длинная мета не раздвигает колонки */
   /* Nebula organism.poster · type horizontalPoster: 16:9, rounding 16 */
   .kk { display: flex; flex-direction: column; gap: 8px; }
   .kk .poster { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-large); background: var(--surface-plate); }
@@ -85,7 +87,7 @@
   .kk .info { display: flex; flex-direction: column; gap: 4px; }   /* везде между блоками меты 4px */
   .kk .desc { height: 36px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; font: var(--typo-metaMediumRegular); color: var(--text-secondary); transition: color var(--dur); }
   .kk .desc span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .kk .status { display: flex; align-items: flex-end; gap: 4px; font: var(--typo-controlSmall); color: var(--text-secondary); white-space: nowrap; transition: color var(--dur); }
+  .kk .status { display: flex; align-items: flex-end; gap: 4px; font: var(--typo-controlSmall); color: var(--text-secondary); white-space: nowrap; overflow: hidden; transition: color var(--dur); }
   /* «Новая серия» / свежая дата — Nebula organism.textBadgeNew · style green · size small */
   .kk .status .new { color: var(--text-success); }
   .kk .status .new[hidden] { display: none; }
@@ -102,7 +104,7 @@
   .pbar i { display: block; height: 100%; background: var(--brand); border-radius: 0 var(--r-pill) var(--r-pill) 0; }
   .pp .left, .hc .left { position: absolute; right: 4px; bottom: 4px; padding: 2px 8px; border-radius: 10px; background: rgba(0,0,0,.48); color: var(--text-strong); font: var(--typo-metaMediumBold); white-space: nowrap; }
   .pp .ttl { margin-top: 12px; height: 20px; font: var(--typo-controlMedium); color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color var(--dur); }
-  .pp .status { display: flex; align-items: flex-end; gap: 4px; margin-top: 4px; font: var(--typo-controlSmall); color: var(--text-secondary); white-space: nowrap; }
+  .pp .status { display: flex; align-items: flex-end; gap: 4px; margin-top: 4px; font: var(--typo-controlSmall); color: var(--text-secondary); white-space: nowrap; overflow: hidden; }
   .pp .status .new { color: var(--text-success); }
   .pp .status .new[hidden] { display: none; }
   .pp.is-sel .ttl, .pp.is-sel .status, .hc.is-sel .show { color: var(--text-strong); }   /* .hc.is-sel .hb — ниже */
@@ -110,12 +112,22 @@
   .pp .status .when { color: inherit; }
   .pp .status .when.is-fresh, .pp.is-sel .status .when.is-fresh { color: var(--text-success); }
 
+  /* ТВ-канал в «Избранном»: постер как у «Любимого канала» (таймлайн + плашка .left «ещё N мин»);
+     под постером «сейчас» (tbilisi) и «Далее» (axum), 13/16 medium — из макета channel_focuse 683:98691 */
+  .ch .ch-line { display: flex; gap: 4px; font: var(--typo-controlSmall); white-space: nowrap; }
+  .ch .ch-line span { overflow: hidden; text-overflow: ellipsis; }
+  .ch .ch-line b { flex: none; font-weight: inherit; }
+  .ch .now { margin-top: 12px; color: var(--text-primary); }
+  .ch .next { margin-top: 4px; color: var(--text-secondary); }
+  /* пункт «ТВ-каналы» в ряду «Избранного»: плашка как у «Все» с иконкой ТВ из меню */
+  .av .tvph i { width: 36px; height: 36px; background: currentColor; -webkit-mask: url(assets/fig/Icon2.svg) center / contain no-repeat; mask: url(assets/fig/Icon2.svg) center / contain no-repeat; }
+
   /* контент блогера: шильд «Новое» и «когда вышло» */
   .shield { position: absolute; left: 8px; top: 8px; padding: 2px 8px; border-radius: var(--r-small); background: var(--brand); color: var(--text-strong); font: var(--typo-metaMediumBold); }
   .kk .status .when { color: inherit; }
   .kk .status .when.is-fresh { color: var(--text-success); }
 
-  /* ---------- «Подписки»: ряд блогеров ---------- */
+  /* ---------- «Избранное»: ряд шоу, блогеров и ТВ-каналов ---------- */
   .track { display: flex; }
   .people { position: absolute; left: 67px; top: 0; height: 144px; width: 1500px; transition: transform .38s cubic-bezier(.2,.7,.2,1); }
   .people .track { gap: 12px; padding-left: 16.95px; }
@@ -310,8 +322,6 @@
   <div class="cc-only">
     <div class="vt">Карточка</div>
     <div class="pg" id="pKind"><button data-v="show" class="on">Шоу</button><button data-v="blog">Блогер</button></div>
-    <div class="vt">Кнопка</div>
-    <div class="pg" id="pName"><button data-v="1" class="on">Подписаться</button><button data-v="2">Следить за…</button></div>
   </div>
 </div>
 <div class="ver"><div class="vt">Вариант</div><button data-v="1"><b>1</b>Мультиблок</button><button data-v="2"><b>2</b>Ряд карточек</button></div>
@@ -336,16 +346,16 @@
   ];
   // вариант 2 (522:75769): ряд карточек 276×155 с метой под постером
   const HERO2 = [
-    { api: ['v', 556394, 'h'], fb: 'n-teshcha.png', badge: ['bookmark.svg', 'Хотели посмотреть'] },
+    { api: ['v', 556394, 'h'], fb: 'n-teshcha.png', badge: ['bookmark.svg', 'Из «Буду смотреть»'] },
     { api: ['v', 660059, 'h'], fb: 'n-luntik.png', badge: ['whirl.svg', 'Часто пересматриваете'] },
     { fb: 'n-match.png', badge: ['heart.svg', 'Любимый канал'], show: ['Российская лига', '16+'], live: [64, 20] },   // live: прогресс % и «ещё N мин» на постере
     { fb: 'n-barca.png', badge: ['calendar.svg', 'Напомним 12 декабря'], status: 'Барселона - Реал Мадрид' },
-    { api: ['v', 521416, 'h'], fb: 'n-smeshariki.png', badge: ['bookmark.svg', 'Хотели посмотреть'] },
+    { api: ['v', 521416, 'h'], fb: 'n-smeshariki.png', badge: ['bookmark.svg', 'Из «Буду смотреть»'] },
     // «Любимое шоу» (макет 589:25906): textBadgeNew white/medium с heartSolid, статус «Новая серия» + сезон/серия
     { api: ['c', 22789, 'h'], badge: ['heart.svg', 'Любимое шоу'], fresh: true },
   ];
   const V2 = 'assets/v2/';
-  const CHIPS = ['Продолжить просмотр', 'Подписки', 'Буду смотреть', 'Покупки', 'История'];
+  const CHIPS = ['Продолжить просмотр', 'Избранное', 'Буду смотреть', 'Покупки', 'История'];
   const T = (k, id, fb) => ({ api: [k, id], fb });
   const POOL = {
     trakt: T('c', 12281, 'Poster.png'), barbos: T('c', 8295, 'Poster1.png'), osl: T('v', 660059, 'Poster2.png'),
@@ -373,6 +383,7 @@
     // шоу (sid) в начале и вперемешку с блогерами; блогеров вдвое меньше, чем раньше
     { n: 'Все', all: true },   // общая лента: свежее со всех подписок
     { n: 'Три острова', ph: 'tri-ostrova.png', dot: 1, sid: 22789 },
+    { n: 'ТВ-каналы', tv: true },   // лайкнутые каналы первыми, дальше — из «Продолжить просмотр» (пока один и тот же канал)
     { n: 'Умнее всех', ph: 'umnee.png', dot: 1, sid: 21773 },
     { n: 'ВАНДР', ph: 'vandr.png', dot: 1, cid: 15913, tag: 'ВАНДР' },
     { n: 'Уральские пельмени', ph: 'pelmeni.png', sid: 22447 },
@@ -435,8 +446,24 @@
   const PQ = '&app_version=870&country_place_id=41207', PAPI = 'https://api.ivi.ru/mobileapi/';
   const jget = path => fetch(PAPI + path + PQ).then(r => r.json()).then(j => j.result || []);
   const postCache = {};
+  const TV_COUNT = 6;   // каналов в «Избранном» (пока один и тот же канал)
+  // ТВ-канал: живые данные ivi — обложка канала и передача в эфире (прогресс, «ещё N мин»).
+  // «Далее» — демо из макета 683:98691: публичный API отдаёт только текущую передачу.
+  function loadChannel() {
+    return jget('tvchannels/v7/?from=0&to=99').then(async list => {
+      const ch = list.find(c => /Первый/.test(c.title)) || list[0];
+      const th = (ch.thumbs || []).find(t => t.content_format === 'TVThumb-1280x720') || (ch.thumbs || [])[0] || {};
+      const now = ((((await jget('telecasts/v7/?tvchannel=' + ch.id))[0]) || {}).telecasts || [])[0] || {};
+      const [, title = '', age = ''] = /^(.*?)(?:,\s*(\d+\+))?$/.exec(now.title || '');   // «Новости, 16+» → название и возраст
+      const s = Date.parse(now.start), e = Date.parse(now.end), t = Date.now();
+      return { cover: (th.path || th.url) + '/672x378/?q=85&mod=to_webp', title, age,
+        pct: e > s ? Math.min(100, Math.max(0, (t - s) / (e - s) * 100)) : 0, left: e > t ? Math.ceil((e - t) / 6e4) : 0,
+        next: ['Камень. Ножницы. Бумага. Дело Екатерины', '12+'] };
+    });
+  }
   function loadPosts(p) {
-    if (p.all) return postCache[p.n] || (postCache[p.n] = Promise.all(PEOPLE.filter(q => !q.all).map(q => loadPosts(q).catch(() => []))).then(lists => {
+    if (p.tv) return postCache[p.n] || (postCache[p.n] = loadChannel().then(ch => Array.from({ length: TV_COUNT }, () => ({ ...ch, tv: true, bare: true }))));
+    if (p.all) return postCache[p.n] || (postCache[p.n] = Promise.all(PEOPLE.filter(q => !q.all && !q.tv).map(q => loadPosts(q).catch(() => []))).then(lists => {
       // всё со всех подписок: от самого нового; при равной дате порядок выпусков внутри источника сохраняется (sort стабильный)
       const posts = lists.flat().map(x => ({ ...x, all: true })).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, 15);
       posts.forEach((x, i) => { x.fresh = i < Math.ceil(posts.length / 2); });
@@ -526,8 +553,10 @@
   let activeChip = 0;   // по умолчанию «Продолжить просмотр»
   const bulbNew = (size = 'medium') => '<span class="bulbnew ' + size + '"></span>';   // один компонент и для табов, и для блогеров
   const NEW_TABS = [1];   // табы с новым контентом: BulbNew (Nebula 3820:6853) до первого фокуса
+  // сколько тайтлов внутри таба (макет 645-68833: бейдж buttonNew hasBadge): «Избранное» — шоу, блогеры и каналы; «Буду смотреть» — тайтлы таба
+  const COUNTS = { 1: PEOPLE.filter(p => !p.all && !p.tv).length + TV_COUNT, 2: TABS[2].items.length };
   const chips = CHIPS.map((c, i) => {
-    const e = el('div', 'chip' + (i === activeChip ? ' is-active' : ''), esc(c) + (NEW_TABS.includes(i) ? bulbNew('small') : ''));
+    const e = el('div', 'chip' + (i === activeChip ? ' is-active' : ''), esc(c) + (COUNTS[i] ? '<span class="cnt">' + COUNTS[i] + '</span>' : '') + (NEW_TABS.includes(i) ? bulbNew('small') : ''));
     e.addEventListener('click', () => focusAt({ z: 'chips', i }));
     filtersEl.appendChild(e);
     return e;
@@ -576,7 +605,18 @@
     }).catch(() => {});
     return c;
   }
+  // постер канала — как «Любимый канал» в хайлайтах: таймлайн эфира внутри и плашка «ещё N мин» справа; мета — из макета channel_focuse 683:98691
+  function channelCard(x, n) {
+    const c = el('div', 'pp ch',
+      '<div class="poster"><div class="pic"><img alt="" src="' + esc(x.cover) + '"></div><div class="pbar"><i style="width:' + x.pct + '%"></i></div>' +
+      (x.left ? '<div class="left">ещё ' + x.left + ' мин</div>' : '') + '</div>' +
+      '<div class="ch-line now"><span>' + esc(x.title) + '</span>' + (x.age ? '<b>' + x.age + '</b>' : '') + '</div>' +
+      '<div class="ch-line next"><span>Далее ' + esc(x.next[0]) + '</span><b>' + x.next[1] + '</b></div>');
+    c.addEventListener('click', () => focusAt({ z: 'grid', i: n }));
+    return c;
+  }
   function postCard(x, n) {
+    if (x.tv) return channelCard(x, n);
     // в общей ленте «Все» указываем источник: у серий шоу — в заголовке, у блогеров — вместо длительности
     const stat = '<div class="status">' + (x.bare ? '' : '<span class="ep">' + esc(x.all ? x.src : x.ep || x.dur) + '</span>') +
       '<span class="when' + (x.fresh ? ' is-fresh' : '') + '">' + ago(x.date) + '</span></div>';
@@ -593,7 +633,7 @@
   }
   function personEl(p, n) {
     const e = el('div', 'pe',
-      '<div class="av">' + (p.all ? '<div class="ph all"></div>' : '<div class="ph" style="--photo:url(assets/people/' + p.ph + ')"></div>') +
+      '<div class="av">' + (p.tv ? '<div class="ph all tvph"><i></i></div>' : p.all ? '<div class="ph all"></div>' : '<div class="ph" style="--photo:url(assets/people/' + p.ph + ')"></div>') +
       (p.dot ? bulbNew('medium') : '') + '</div><div class="nm"><span>' + esc(p.n) + '</span></div>');
     e.addEventListener('click', () => focusAt({ z: 'people', i: n }));
     return e;
@@ -866,9 +906,6 @@
   // иконки Nebula (Icons refresh), size 16 — экспорт из макета КК; цвет — currentColor (iconColors кнопки)
   const ico = d => '<svg viewBox="0 0 16 16" fill="currentColor"><path d="' + d + '"/></svg>';
   const ICON = {
-    blinkingEyes: ico('M11.0293 1C12.8881 1.00005 14.19 1.9582 14.9727 3.33789C15.7223 4.65978 16.001 6.36 16.001 8.01953C16.0009 9.67911 15.7224 11.3717 14.9707 12.6855C14.1851 14.0584 12.8817 15 11.0293 15C9.80106 14.9999 8.79201 14.5832 8.0166 13.876C7.25642 14.5722 6.25907 14.9999 5.01172 15C3.1581 14.9999 1.84217 14.0616 1.04492 12.6865C0.280707 11.3682 -0.00739041 9.66685 -0.00195312 7.98926C0.00351155 6.34271 0.292948 4.64922 1.05176 3.33105C1.84281 1.95733 3.15124 1.0001 5.01172 1C6.26258 1.00007 7.26116 1.43371 8.02051 2.13574C8.78451 1.43168 9.78574 1.00005 11.0293 1ZM5.01172 3C3.96492 3.00009 3.27116 3.48407 2.78516 4.32812C2.26706 5.228 2.0029 6.53128 1.99805 7.99609C1.99324 9.48752 2.25774 10.7904 2.77539 11.6836C3.26017 12.5198 3.95729 13.0009 5.01172 13.001C6.06315 13.0009 6.74893 12.5223 7.22559 11.6914C7.36318 11.4515 7.48124 11.1815 7.58203 10.8867C7.40386 10.9565 7.20892 10.9961 6.99707 10.9961C4.33223 10.9957 4.33217 4.99857 6.99707 4.99805L7.11914 5.00195C7.27917 5.01336 7.42978 5.04642 7.56934 5.09961C7.47106 4.81677 7.35583 4.55673 7.22363 4.32422C6.74426 3.48145 6.05754 3.00009 5.01172 3ZM11.0293 3C10.2275 3.00005 9.64015 3.2846 9.19336 3.78809C9.77143 5.03408 9.99413 6.54287 9.99414 8.01953C9.99412 9.49193 9.77226 10.9896 9.19629 12.2266C9.63376 12.7093 10.2119 13.0009 11.0293 13.001C12.0758 13.0009 12.7587 12.5236 13.2344 11.6924C13.3721 11.4517 13.4901 11.1807 13.5908 10.8848C13.4113 10.9557 13.2148 10.9961 13.001 10.9961C10.3335 10.9957 10.3335 4.99857 13.001 4.99805L13.124 5.00195C13.2861 5.01354 13.438 5.04726 13.5791 5.10156C13.481 4.81758 13.3657 4.55657 13.2334 4.32324C12.755 3.47998 12.0703 3.00004 11.0293 3Z'),
-    userAdd: ico('M8.51758 10.0117C9.06943 10.0249 9.50618 10.4842 9.49219 11.0371C9.47913 11.588 9.03473 12.0147 8.46777 12.0117C8.16191 12.0037 7.83701 12 7.49219 12C2.60323 12 2.58502 12.5222 2.49902 15.0342C2.47993 15.5741 2.03694 16 1.5 16C1.48906 16 1.47676 16 1.46484 15.999C0.914039 15.9808 0.481005 15.5177 0.5 14.9658C0.637034 10.975 2.00931 10 7.49219 10C7.85419 10 8.19658 10.0037 8.51758 10.0117ZM12.5 10C13.052 10 13.5 10.447 13.5 11V12H14.5C15.052 12 15.5 12.447 15.5 13C15.5 13.553 15.052 14 14.5 14H13.5V15C13.5 15.553 13.052 16 12.5 16C11.9481 15.9999 11.5 15.5529 11.5 15V14H10.5C9.9481 13.9999 9.5 13.5529 9.5 13C9.5 12.4471 9.9481 12.0001 10.5 12H11.5V11C11.5 10.4471 11.9481 10.0001 12.5 10ZM7.5 0C9.706 0 11.5 1.794 11.5 4C11.5 6.206 9.706 8 7.5 8C5.2941 7.99988 3.5 6.20592 3.5 4C3.5 1.79408 5.2941 0.000123624 7.5 0ZM7.5 2C6.3961 2.00012 5.5 2.89708 5.5 4C5.5 5.10292 6.3971 5.99988 7.5 6C8.603 6 9.5 5.103 9.5 4C9.5 2.897 8.603 2 7.5 2Z'),
-    selected: ico('M14.2744 2.31445C14.6542 1.91136 15.2866 1.89366 15.6875 2.27539C16.0884 2.65734 16.1054 3.2941 15.7256 3.69727L6.01953 14L0.292969 8.24121C-0.0973716 7.8485 -0.0974942 7.21197 0.292969 6.81934C0.683454 6.42685 1.31655 6.42685 1.70703 6.81934L5.98047 11.1172L14.2744 2.31445Z'),
     favorite: ico('M8 0C13.261 0 14 1.496 14 7.5V14.75C14 15.44 13.44 16 12.75 16C12.523 16 12.1284 15.8335 12.125 15.832L8 13.3438L3.875 15.832C3.87162 15.8335 3.47702 16 3.25 16C2.56 16 2 15.44 2 14.75V7.5C2 1.496 2.739 0 8 0ZM8 2C4.378 2 4 2 4 7.5V13.4209L8 11.0078L12 13.4209V7.5C12 2 11.622 2 8 2Z'),
     arrowUp: ico('M7.02246 5.26562C7.62395 4.91114 8.37605 4.91114 8.97754 5.26562L16 9.40723L15.0225 11L8 6.8584L0.977539 11L0 9.40723L7.02246 5.26562Z'),
   };
@@ -884,28 +921,16 @@
     blog: { api: ['v', 644756], who: 'автором', genres: 'Россия, Блогерское, Тру-крайм', av: 'assets/people/vandr.png',
       eps: () => loadPosts(PEOPLE.find(p => p.n === 'ВАНДР')).then(ps => ps.filter(x => !x.title.startsWith('Что скрывают масоны')).map(x => ({ img: x.cover, date: x.date }))) },
   };
-  let ccKind = 'show', ccName = 1, ccI = 0, ccTok = 0, ccBtns = [];   // ccName: 1 — «Подписаться/Подписан», 2 — «Следить за…/Слежу за…»
-  const ccSub = { show: false, blog: false };
-  function paintFollow() {
-    const b = ccBtns[1]; if (!b) return;
-    const on = ccSub[ccKind], who = CC[ccKind].who, t = b.querySelector('.bn-t');
-    const labels = ccName === 1 ? ['Подписаться', 'Подписан'] : ['Следить за ' + who, 'Слежу за ' + who];   // [не подписан, подписан]
-    // ширина не прыгает при подписке: фиксируем по самой длинной подписи (иконки обе 16px)
-    b.style.minWidth = '';
-    b.style.minWidth = Math.max(...labels.map(l => (t.textContent = l, b.offsetWidth))) + 'px';
-    t.textContent = labels[+on];
-    b.querySelector('.bn-left').innerHTML = on ? ICON.selected : ccName === 1 ? ICON.userAdd : ICON.blinkingEyes;
-  }
+  let ccKind = 'show', ccI = 0, ccTok = 0, ccBtns = [];
   function buildCC() {
     const c = CC[ccKind], show = ccKind === 'show', tok = ++ccTok, q = s => ccEl.querySelector(s);
     ccEl.innerHTML = '<img class="bg" alt="">' + button({ title: 'Трейлер', icon: ICON.arrowUp, cls: 'bn-24 bn-tertiary is-disabled tr' }) +
       '<div class="ttl"><img alt=""></div><div class="meta"></div><div class="desc"></div>' +
       '<div class="btns">' + button({ title: 'Смотреть', extra: show ? '' : null, cls: 'bn-48 bn-primary watch' }) +
-      button({ title: ' ', icon: ICON.blinkingEyes }) + button({ icon: ICON.favorite }) + '</div>' +
+      button({ icon: ICON.favorite }) + '</div>' +
       '<div class="air"><img alt="" src="' + c.av + '">' + (show ? '<div><b></b><span>Сейчас в эфире</span></div>' : '') + '</div><div class="eps"></div>';
     ccBtns = [...ccEl.querySelectorAll('.btns .bn')];
     ccBtns.forEach((b, i) => b.addEventListener('click', () => { ccI = i; ccKey('Enter'); }));
-    paintFollow();
     getInfo(c.api[0], c.api[1]).then(d => {
       if (tok !== ccTok) return;
       const bg = (d.promo_images || []).find(p => p.content_format.startsWith('BackgroundImage'));
@@ -925,7 +950,6 @@
   function ccKey(k) {
     if (k === 'ArrowRight') ccI = Math.min(ccBtns.length - 1, ccI + 1);
     else if (k === 'ArrowLeft') ccI = Math.max(0, ccI - 1);
-    else if (k === 'Enter' && ccI === 1) { ccSub[ccKind] = !ccSub[ccKind]; paintFollow(); }
     ccRender();
   }
 
@@ -935,7 +959,6 @@
   }));
   seg('pScreen', v => go(v));
   seg('pKind', v => { ccKind = v; ccI = 0; buildCC(); ccRender(); });
-  seg('pName', v => { ccName = +v; paintFollow(); });
 
   /* ---- масштаб под окно ---- */
   function fit() {
