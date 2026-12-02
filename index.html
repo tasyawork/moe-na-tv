@@ -299,7 +299,7 @@
   .hc.folder .poster::before, .hc.folder .poster::after { content: ""; position: absolute; left: 14px; right: 14px; top: -10px; height: 20px; border-radius: 14px 14px 0 0; background: #4a4a4a; z-index: -1; }
   .hc.folder .poster::after { left: 30px; right: 30px; top: -19px; background: #2e2e2e; z-index: -2; }   /* слои сзади, рамка фокуса идёт поверх */
   .hc.folder .poster { isolation: isolate; }   /* слои с z-index -1 остаются внутри постера, за ним и под рамкой */
-  .kb .hc.folder .poster.is-focus { outline-offset: 0; }
+  .kb .hc.folder .poster.is-focus { outline: 2px solid var(--text-primary); outline-offset: 2px; }   /* та же толщина 2px, что у всех; рамка поверх слоёв папки */
 </style>
 </head>
 <body>
@@ -570,7 +570,7 @@
   const chipOrder = () => daily ? [2, 1, 3, 4] : [0, 1, 2, 3, 4];
   const FOLDER = { api: ['c', 9572, 'h'], folder: 'Продолжить просмотр' };
   const bulbNew = (size = 'medium') => '<span class="bulbnew ' + size + '"></span>';   // один компонент и для табов, и для блогеров
-  const NEW_TABS = [1];   // табы с новым контентом: BulbNew (Nebula 3820:6853) до первого фокуса
+  const NEW_TABS = [];   // BulbNew в табах не показываем
   // сколько тайтлов внутри таба (макет 645-68833: бейдж buttonNew hasBadge): «Избранное» — шоу, блогеры и каналы; «Буду смотреть» — тайтлы таба
   const COUNTS = { 1: PEOPLE.filter(p => !p.all && !p.tv).length + TV_COUNT, 2: TABS[2].items.length };
   const chips = CHIPS.map((c, i) => {
