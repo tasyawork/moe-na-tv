@@ -50,7 +50,7 @@
   body { font-family: "iviSansBase", system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
 
   /* экран ТВ 960×540 — масштабируется под окно */
-  .stage { position: fixed; inset: 0 200px 32px 0; display: flex; align-items: center; justify-content: center; }   /* справа место под панель режимов */
+  .stage { position: fixed; inset: 0 216px 32px 0; display: flex; align-items: center; justify-content: center; }   /* справа место под панель режимов */
   .tv { position: relative; width: 960px; height: 540px; flex: none; background: var(--surface-page); color: var(--text-primary); overflow: hidden; transform-origin: center center; }
 
   .page { position: absolute; left: 0; top: 0; width: 960px; height: 1500px; transition: transform .38s cubic-bezier(.2,.7,.2,1); will-change: transform; }
@@ -287,11 +287,15 @@
 
   /* ---------- переключатели прототипа справа от ТВ ---------- */
   /* left выставляет fit(): панель прилипает к правому краю ТВ снаружи */
-  .proto { position: fixed; left: 0; top: 50%; transform: translateY(-50%); width: 168px; display: flex; flex-direction: column; gap: 8px; }
-  .proto .vt { font-size: 13px; font-weight: 500; color: rgba(255,255,255,.48); padding: 8px 0 0 2px; }
-  .proto button { font: inherit; font-size: 15px; line-height: 20px; font-weight: 500; text-align: left; color: rgba(255,255,255,.64); background: rgba(255,255,255,.08); border: 0; border-radius: 12px; padding: 12px 16px; cursor: pointer; }
-  .proto button.on { background: rgba(255,255,255,.28); color: #fff; }
-  .proto .pg, .cc-only { display: flex; flex-direction: column; gap: 8px; }
+  /* панель режимов прототипа: группы с подписью и сегментами, единые отступы */
+  .proto { position: fixed; left: 0; top: 50%; transform: translateY(-50%); width: 184px; display: flex; flex-direction: column; font-family: "iviSansBase", system-ui, sans-serif; }
+  .proto .vt { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .02em; color: rgba(255,255,255,.44); margin: 20px 0 8px 4px; }
+  .proto > .vt:first-child { margin-top: 0; }
+  .proto .pg { display: flex; flex-direction: column; gap: 2px; padding: 4px; border-radius: 16px; background: rgba(255,255,255,.06); }
+  .proto button { font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; text-align: left; color: rgba(255,255,255,.6); background: none; border: 0; border-radius: 12px; padding: 10px 14px; cursor: pointer; transition: background .15s, color .15s; }
+  .proto button:hover { color: #fff; }
+  .proto button.on { background: rgba(255,255,255,.16); color: #fff; }
+  .moe-only, .cc-only { display: flex; flex-direction: column; }
   .cc-only { display: none; }
   .is-cc .cc-only { display: flex; }
   .is-cc .moe-only { display: none; }
@@ -626,7 +630,7 @@
   // постер канала — как «Любимый канал» в хайлайтах: таймлайн эфира внутри и плашка «ещё N мин» справа; мета — из макета channel_focuse 683:98691
   function channelCard(x, n) {
     const c = el('div', 'pp ch',
-      '<div class="poster"><div class="pic"><img alt="" src="' + esc(x.cover) + '"></div><div class="pbar"><i style="width:' + x.pct + '%"></i></div>' +
+      '<div class="poster"><div class="pic"><img alt="" src="' + esc(x.cover) + '"><div class="pbar"><i style="width:' + x.pct + '%"></i></div></div>' +   // таймлайн внутри .pic — обрезается скруглением постера
       (x.left ? '<div class="left">ещё ' + (x.left >= 60 ? Math.floor(x.left / 60) + ' ч' + (x.left % 60 ? ' ' + x.left % 60 + ' мин' : '') : x.left + ' мин') + '</div>' : '') + '</div>' +
       '<div class="ch-line now"><span>' + esc(x.title) + '</span>' + (x.age ? '<b>' + x.age + '</b>' : '') + '</div>' +
       '<div class="ch-line next"><span>Далее ' + esc(x.next[0]) + '</span><b>' + x.next[1] + '</b></div>');
@@ -1002,7 +1006,7 @@
 
   /* ---- масштаб под окно ---- */
   function fit() {
-    const s = Math.min((innerWidth - 200) / 960, (innerHeight - 32 - 16) / 540);   // справа — панель режимов
+    const s = Math.min((innerWidth - 216) / 960, (innerHeight - 32 - 16) / 540);   // справа — панель режимов
     tv.style.transform = 'scale(' + s + ')';
     document.querySelector('.proto').style.left = tv.getBoundingClientRect().right + 16 + 'px';   // снаружи у правого края ТВ
   }
