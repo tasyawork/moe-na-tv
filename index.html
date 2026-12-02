@@ -120,7 +120,8 @@
   .ch .now { margin-top: 12px; color: var(--text-primary); }
   .ch .next { margin-top: 4px; color: var(--text-secondary); }
   /* пункт «ТВ-каналы» в ряду «Избранного»: плашка как у «Все» с иконкой ТВ из меню */
-  .av .tvph i { width: 36px; height: 36px; background: currentColor; -webkit-mask: url(assets/fig/Icon2.svg) center / contain no-repeat; mask: url(assets/fig/Icon2.svg) center / contain no-repeat; }
+  .av .tvph i { width: 28px; height: 28px; background: currentColor; -webkit-mask: url(assets/fig/Icon2.svg) center / contain no-repeat; mask: url(assets/fig/Icon2.svg) center / contain no-repeat; }
+  .av .tvph.films i { -webkit-mask-image: url(assets/fig/movies.svg); mask-image: url(assets/fig/movies.svg); }   /* Icons (refresh): movies */
 
   /* контент блогера: шильд «Новое» и «когда вышло» */
   .shield { position: absolute; left: 8px; top: 8px; padding: 2px 8px; border-radius: var(--r-small); background: var(--brand); color: var(--text-strong); font: var(--typo-metaMediumBold); }
@@ -357,11 +358,11 @@
   ];
   // вариант 2 (522:75769): ряд карточек 276×155 с метой под постером
   const HERO2 = [
-    { api: ['v', 556394, 'h'], fb: 'n-teshcha.png', badge: ['bookmark.svg', 'Из «Буду смотреть»'] },
+    { api: ['v', 556394, 'h'], fb: 'n-teshcha.png', badge: ['bookmark.svg', 'Из Избранного'] },
     { api: ['v', 660059, 'h'], fb: 'n-luntik.png', badge: ['whirl.svg', 'Часто пересматриваете'] },
     { fb: 'n-match.png', badge: ['heart.svg', 'Любимый канал'], show: ['Российская лига', '16+'], live: [64, 20] },   // live: прогресс % и «ещё N мин» на постере
     { fb: 'n-barca.png', badge: ['calendar.svg', 'Напомним 12 декабря'], status: 'Барселона - Реал Мадрид' },
-    { api: ['v', 521416, 'h'], fb: 'n-smeshariki.png', badge: ['bookmark.svg', 'Из «Буду смотреть»'] },
+    { api: ['v', 521416, 'h'], fb: 'n-smeshariki.png', badge: ['bookmark.svg', 'Из Избранного'] },
     // «Любимое шоу» (макет 589:25906): textBadgeNew white/medium с heartSolid, статус «Новая серия» + сезон/серия
     { api: ['c', 22789, 'h'], badge: ['heart.svg', 'Любимое шоу'], fresh: true },
   ];
