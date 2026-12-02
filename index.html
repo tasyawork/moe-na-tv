@@ -446,23 +446,29 @@
   const PQ = '&app_version=870&country_place_id=41207', PAPI = 'https://api.ivi.ru/mobileapi/';
   const jget = path => fetch(PAPI + path + PQ).then(r => r.json()).then(j => j.result || []);
   const postCache = {};
-  const TV_COUNT = 6;   // каналов в «Избранном» (пока один и тот же канал)
-  // ТВ-канал: живые данные ivi — обложка канала и передача в эфире (прогресс, «ещё N мин»).
-  // «Далее» — демо из макета 683:98691: публичный API отдаёт только текущую передачу.
-  function loadChannel() {
-    return jget('tvchannels/v7/?from=0&to=99').then(async list => {
-      const ch = list.find(c => /Первый/.test(c.title)) || list[0];
-      const th = (ch.thumbs || []).find(t => t.content_format === 'TVThumb-1280x720') || (ch.thumbs || [])[0] || {};
-      const now = ((((await jget('telecasts/v7/?tvchannel=' + ch.id))[0]) || {}).telecasts || [])[0] || {};
-      const [, title = '', age = ''] = /^(.*?)(?:,\s*(\d+\+))?$/.exec(now.title || '');   // «Новости, 16+» → название и возраст
+  // каналы в «Избранном»: сначала лайкнутые, дальше — из «Продолжить просмотр».
+  // id — канал в ivi API (оттуда передача в эфире, прогресс и «ещё N мин»); обложки — от дизайнера (assets/channels);
+  // «Далее» — демо: публичный API отдаёт только текущую передачу
+  const CHANNELS = [
+    { id: 186, img: 'tnt4.png', next: ['Однажды в России', '16+'] },              // ТНТ4
+    { id: 44, img: 'rutv.png', next: ['Чарт RU.TV', '16+'] },                     // RU.TV
+    { id: 5, img: '5kanal.png', next: ['Известия', '16+'] },                      // Петербург — 5 Канал
+    { id: 129, img: '360.png', next: ['Новости 360', '12+'] },                    // 360°
+    { id: 140, img: 'stslove.png', next: ['Молодёжка', '16+'] },                  // СТС Love
+    { id: 11, img: 'ren.png', next: ['Самые шокирующие гипотезы', '16+'] },       // РЕН ТВ
+  ];
+  const TV_COUNT = CHANNELS.length;
+  function loadChannel(c) {
+    return jget('telecasts/v7/?tvchannel=' + c.id).then(r => ((r[0] || {}).telecasts || [])[0] || {}).catch(() => ({})).then(now => {
+      const age = (/,\s*(\d+\+)/.exec(now.title || '') || [])[1] || '';   // «Универ. Новая общага, 16+. Серия 76» → возраст отдельно
       const s = Date.parse(now.start), e = Date.parse(now.end), t = Date.now();
-      return { cover: (th.path || th.url) + '/672x378/?q=85&mod=to_webp', title, age,
+      return { cover: 'assets/channels/' + c.img, title: (now.title || '').replace(/,\s*\d+\+/, ''), age,
         pct: e > s ? Math.min(100, Math.max(0, (t - s) / (e - s) * 100)) : 0, left: e > t ? Math.ceil((e - t) / 6e4) : 0,
-        next: ['Камень. Ножницы. Бумага. Дело Екатерины', '12+'] };
+        next: c.next };
     });
   }
   function loadPosts(p) {
-    if (p.tv) return postCache[p.n] || (postCache[p.n] = loadChannel().then(ch => Array.from({ length: TV_COUNT }, () => ({ ...ch, tv: true, bare: true }))));
+    if (p.tv) return postCache[p.n] || (postCache[p.n] = Promise.all(CHANNELS.map(loadChannel)).then(list => list.map(ch => ({ ...ch, tv: true, bare: true }))));
     if (p.all) return postCache[p.n] || (postCache[p.n] = Promise.all(PEOPLE.filter(q => !q.all && !q.tv).map(q => loadPosts(q).catch(() => []))).then(lists => {
       // всё со всех подписок: от самого нового; при равной дате порядок выпусков внутри источника сохраняется (sort стабильный)
       const posts = lists.flat().map(x => ({ ...x, all: true })).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, 15);
@@ -609,7 +615,7 @@
   function channelCard(x, n) {
     const c = el('div', 'pp ch',
       '<div class="poster"><div class="pic"><img alt="" src="' + esc(x.cover) + '"></div><div class="pbar"><i style="width:' + x.pct + '%"></i></div>' +
-      (x.left ? '<div class="left">ещё ' + x.left + ' мин</div>' : '') + '</div>' +
+      (x.left ? '<div class="left">ещё ' + (x.left >= 60 ? Math.floor(x.left / 60) + ' ч' + (x.left % 60 ? ' ' + x.left % 60 + ' мин' : '') : x.left + ' мин') + '</div>' : '') + '</div>' +
       '<div class="ch-line now"><span>' + esc(x.title) + '</span>' + (x.age ? '<b>' + x.age + '</b>' : '') + '</div>' +
       '<div class="ch-line next"><span>Далее ' + esc(x.next[0]) + '</span><b>' + x.next[1] + '</b></div>');
     c.addEventListener('click', () => focusAt({ z: 'grid', i: n }));
