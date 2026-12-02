@@ -393,8 +393,9 @@
   const PEOPLE = [
     // шоу (sid) в начале и вперемешку с блогерами; блогеров вдвое меньше, чем раньше
     { n: 'Все', all: true },   // общая лента: свежее со всех подписок
-    { n: 'Три острова', ph: 'tri-ostrova.png', dot: 1, sid: 22789 },
-    { n: 'ТВ-каналы', tv: true },   // лайкнутые каналы первыми, дальше — из «Продолжить просмотр» (пока один и тот же канал)
+    { n: 'Фильмы и сериалы', films: true, dot: 1 },   // бывший таб «Буду смотреть» (макет 741-121145)
+    { n: 'ТВ-каналы', tv: true, dot: 1 },
+    { n: 'Три острова', ph: 'tri-ostrova.png', dot: 1, sid: 22789 },   // лайкнутые каналы первыми, дальше — из «Продолжить просмотр» (пока один и тот же канал)
     { n: 'Умнее всех', ph: 'umnee.png', dot: 1, sid: 21773 },
     { n: 'ВАНДР', ph: 'vandr.png', dot: 1, cid: 15913, tag: 'ВАНДР' },
     { n: 'Уральские пельмени', ph: 'pelmeni.png', sid: 22447 },
@@ -480,7 +481,7 @@
   }
   function loadPosts(p) {
     if (p.tv) return postCache[p.n] || (postCache[p.n] = Promise.all(CHANNELS.map(loadChannel)).then(list => list.map(ch => ({ ...ch, tv: true, bare: true }))));
-    if (p.all) return postCache[p.n] || (postCache[p.n] = Promise.all(PEOPLE.filter(q => !q.all && !q.tv).map(q => loadPosts(q).catch(() => []))).then(lists => {
+    if (p.all) return postCache[p.n] || (postCache[p.n] = Promise.all(PEOPLE.filter(q => !q.all && !q.tv && !q.films).map(q => loadPosts(q).catch(() => []))).then(lists => {
       // всё со всех подписок: от самого нового; при равной дате порядок выпусков внутри источника сохраняется (sort стабильный)
       const posts = lists.flat().map(x => ({ ...x, all: true })).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, 15);
       posts.forEach((x, i) => { x.fresh = i < Math.ceil(posts.length / 2); });
@@ -571,16 +572,16 @@
   let activeChip = 0;   // по умолчанию «Продолжить просмотр»
   // режим «Моё»: ПП стандарт — «Продолжить просмотр» первым табом; ПП дейли — ПП папкой в хайлайтах, табы с «Буду смотреть»
   let daily = false;
-  const chipOrder = () => daily ? [2, 1, 3, 4] : [0, 1, 2, 3, 4];
+  const chipOrder = () => daily ? [1, 3, 4] : [0, 1, 3, 4];   // таб «Буду смотреть» (2) убран: его тайтлы — в «Избранное» → «Фильмы и сериалы»
   const FOLDER = { api: ['c', 9572, 'h'], folder: 'Продолжить просмотр' };
   const bulbNew = (size = 'medium') => '<span class="bulbnew ' + size + '"></span>';   // один компонент и для табов, и для блогеров
   const NEW_TABS = [];   // BulbNew в табах не показываем
   // сколько тайтлов внутри таба (макет 645-68833: бейдж buttonNew hasBadge): «Избранное» — шоу, блогеры и каналы; «Буду смотреть» — тайтлы таба
-  const COUNTS = { 1: PEOPLE.filter(p => !p.all && !p.tv).length + TV_COUNT, 2: TABS[2].items.length };
+  const COUNTS = { 1: PEOPLE.filter(p => !p.all && !p.tv && !p.films).length + TV_COUNT + TABS[2].items.length };
   const chips = CHIPS.map((c, i) => {
     const e = el('div', 'chip' + (i === activeChip ? ' is-active' : ''), esc(c) + (COUNTS[i] ? '<span class="cnt">' + COUNTS[i] + '</span>' : '') + (NEW_TABS.includes(i) ? bulbNew('small') : ''));
     e.addEventListener('click', () => focusAt({ z: 'chips', i }));
-    filtersEl.appendChild(e);
+    if (i !== 2) filtersEl.appendChild(e);   // «Буду смотреть» не показываем
     return e;
   });
 
@@ -610,7 +611,7 @@
     const pct = 12 + (id * 53) % 76, mins = 5 + (id * 7) % 55;          // прогресс — демо: в публичном API нет истории просмотра
     const pic = '<div class="poster"><div class="pic"><img alt="" src="' + (it.fb ? FIG + it.fb : '') + '">' +
       (cont && !want ? '<div class="pbar"><i style="width:' + pct + '%"></i></div><div class="left">ещё ' + mins + ' мин</div>' : '') + '</div></div>';
-    const st = want ? '<div class="status"><span class="want">' + FAV12 + 'из «Буду смотреть»</span></div>' : STATUS;
+    const st = want ? '<div class="status"><span class="want">' + FAV12 + 'из Избранного</span></div>' : STATUS;
     const c = el('div', cont ? 'pp' : 'kk', cont ? pic + '<div class="ttl"></div>' + st : pic + '<div class="info"><div class="desc"><span></span></div>' + st + '</div>');
     c.addEventListener('click', onClick || (() => focusAt({ z: 'grid', i: n })));
     getInfo(it.api[0], it.api[1]).then(d => {
@@ -655,7 +656,7 @@
   }
   function personEl(p, n) {
     const e = el('div', 'pe',
-      '<div class="av">' + (p.tv ? '<div class="ph all tvph"><i></i></div>' : p.all ? '<div class="ph all"></div>' : '<div class="ph" style="--photo:url(assets/people/' + p.ph + ')"></div>') +
+      '<div class="av">' + (p.films ? '<div class="ph all tvph films"><i></i></div>' : p.tv ? '<div class="ph all tvph"><i></i></div>' : p.all ? '<div class="ph all"></div>' : '<div class="ph" style="--photo:url(assets/people/' + p.ph + ')"></div>') +
       (p.dot ? bulbNew('medium') : '') + '</div><div class="nm"><span>' + esc(p.n) + '</span></div>');
     e.addEventListener('click', () => focusAt({ z: 'people', i: n }));
     return e;
@@ -670,6 +671,10 @@
     peopleSel = i;
     rowH = GRID_ROW.kk;
     const tok = ++postToken;
+    if (PEOPLE[i].films) {   // тайтлы бывшего «Буду смотреть» — обычные карточки сетки
+      gridEl.innerHTML = ''; cards = TABS[2].items.map((k, n) => { const c = gridCard(k, n, false); gridEl.appendChild(c); return c; });
+      sizeLower(); gridEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); return;
+    }
     peopleEls.forEach((e, n) => e.classList.toggle('is-on', n === i));
     gridEl.innerHTML = ''; cards = []; sizeLower();
     loadPosts(PEOPLE[i]).then(posts => {
@@ -998,7 +1003,7 @@
     daily = v === 'daily';
     chipOrder().forEach(i => filtersEl.appendChild(chips[i]));
     chips[0].hidden = daily;
-    if (daily && activeChip === 0) selectTab(2);
+    if (daily && activeChip === 0) selectTab(1);
     if (section !== 'moe') go('moe');
     setVariant(2);
   });
