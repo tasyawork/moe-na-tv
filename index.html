@@ -229,15 +229,16 @@
   .htabs { position: absolute; left: 0; top: 392px; width: 960px; display: flex; justify-content: center; gap: 8px; }
   .chip.promo { background: linear-gradient(90deg, #74211d, #500d66); color: var(--text-strong); }   /* не Nebula: промо-фильтр «Амедиатека за 1 ₽» из макета */
   .hrows { position: absolute; left: 0; top: 472px; width: 960px; display: flex; flex-direction: column; gap: 40px; }
-  /* галереи — вариант 1 из «Постеры на главной»: вне фокуса карточка 221.62 (постер 124.66) без описания; галерея в фокусе — 292 (постер 164) с описанием в 2 строки */
+  /* галереи — вариант 1 из «Постеры на главной» (postery-na-glavnoy.vercel.app) */
   .hrow { position: relative; width: 960px; padding-top: 44px; }
   .hrow[hidden] { display: none; }
   /* заголовок галереи — blockHeader: titleTextColor tbilisi, typo headerXxsmall */
   .hrow .hh { position: absolute; left: 68px; top: 0; font: var(--typo-headerXxsmall); color: var(--text-primary); }
   .htrack { position: relative; left: 68px; width: max-content; display: flex; gap: 16px; transition: transform .38s cubic-bezier(.2,.7,.2,1); }
-  .htrack > * { flex: none; width: 221.62px; }
-  .hrow.is-row-focused .htrack > * { width: 292px; }
-  .hrow:not(.is-row-focused) .kk .desc { display: none; }
+  .htrack > * { flex: none; width: 304px; }   /* вариант 1: все карточки 304 (постер 171), видно 2 постера целиком и часть 3-го */
+  .hrow { transition: opacity .2s linear; }
+  .hrow:not(.is-row-focused) { opacity: .55; }   /* вариант 1: галерея вне фокуса притушена, мета скрыта */
+  .hrow:not(.is-row-focused) .info, .hrow:not(.is-row-focused) .ttl, .hrow:not(.is-row-focused) .status { visibility: hidden; }
   .htrack .hc { position: relative; }   /* хайлайты «Моё» в галерее Главной */
   /* мета «хотели посмотреть» (560:105497): favorite 12 + 13/16 medium, textColors.info */
   .status .want { display: flex; align-items: center; gap: 4px; color: var(--text-info); }
@@ -866,7 +867,7 @@
   ];
   // слайды промо-блока: фон BackgroundImage + лого title_image + описание из API (в макете — «Число зверя» и «История его служанки»)
   const CPB = [['c', 16071], ['c', 20527], ['c', 22145], ['c', 22861], ['c', 19375]];
-  const CPB_STEP = 860, CARD = 292;   // CARD — ширина карточки в галерее с фокусом
+  const CPB_STEP = 860, CARD = 304;   // карточка галереи (вариант 1)
   const HOME_SCROLL = { cpb: 0, top: -320, 1: -611 };   // сдвиг ленты: на баннерах / на табах и 1-й галерее / на 2-й галерее (заголовок на y152)
   let hf = { r: -2, i: 0 }, hTab = 0;   // r: -2 — промо-блок, -1 — табы, 0+ — галереи
   const hPos = HOME_ROWS.map(() => 0), hShift = HOME_ROWS.map(() => 0);
@@ -938,7 +939,7 @@
       hShift[hf.r] = reveal(hShift[hf.r] || 0, hf.i * (CARD + 16), CARD, 68);
       row.track.style.transform = 'translateX(' + (-hShift[hf.r]) + 'px)';
     }
-    hRows.forEach((x, r) => { x.w.classList.toggle('is-row-focused', r === hf.r); if (r !== hf.r) x.track.style.transform = 'translateX(' + (-(hShift[r] || 0) * 237.62 / (CARD + 16)) + 'px)'; });
+    hRows.forEach((x, r) => { x.w.classList.toggle('is-row-focused', r === hf.r); if (r !== hf.r) x.track.style.transform = 'translateX(' + (-(hShift[r] || 0)) + 'px)'; });
     // галерея в фокусе — по центру экрана (как в «Постеры на главной»)
     let y = -HOME_SCROLL.cpb;
     if (hf.r === -1) y = -HOME_SCROLL.top;
@@ -957,13 +958,13 @@
       if (k === 'ArrowRight' && i < hTabs.length - 1) homeFocus({ r, i: i + 1 });
       else if (k === 'ArrowLeft') i > 0 ? homeFocus({ r, i: i - 1 }) : openMenu(1);
       else if (k === 'ArrowUp' || k === 'Back') homeFocus({ r: -2, i: 0 });
-      else if (k === 'ArrowDown' || k === 'Enter') homeFocus({ r: 0, i: hPos[0] });
+      else if (k === 'ArrowDown' || k === 'Enter') homeFocus({ r: 0, i: hPos[0] || 0 });
       return;
     }
     if (k === 'ArrowRight' && i < hRows[r].cards.length - 1) homeFocus({ r, i: i + 1 });
     else if (k === 'ArrowLeft') i > 0 ? homeFocus({ r, i: i - 1 }) : openMenu(1);
-    else if (k === 'ArrowUp' || k === 'Back') homeFocus(r > 0 ? { r: r - 1, i: hPos[r - 1] } : { r: -1, i: hTab });
-    else if (k === 'ArrowDown' && r < hRows.length - 1) homeFocus({ r: r + 1, i: hPos[r + 1] });
+    else if (k === 'ArrowUp' || k === 'Back') homeFocus(r > 0 ? { r: r - 1, i: hPos[r - 1] || 0 } : { r: -1, i: hTab });
+    else if (k === 'ArrowDown' && r < hRows.length - 1) homeFocus({ r: r + 1, i: hPos[r + 1] || 0 });
   }
 
   /* ---- КК: карточка контента шоу / блогера (макеты «не подписан» / «подписался») ---- */
