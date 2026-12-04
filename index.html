@@ -943,7 +943,8 @@
     let y = -HOME_SCROLL.cpb;
     if (hf.r === -1) y = -HOME_SCROLL.top;
     else if (hf.r === 0) y = -HOME_SCROLL.top;
-    else if (hf.r > 0) y = 472 + hRows[hf.r].w.offsetTop - 32;   // и у последних галерей тоже
+    else if (hf.r > 0) y = 472 + hRows[hf.r].w.offsetTop - 32;
+    if (hf.r > 0 && hf.r === hRows.length - 1) { const w = hRows[hf.r].w; y = 472 + w.offsetTop + w.offsetHeight + 40 - 540; }   // последняя галерея — к низу: 40px от меты до края экрана
     hpage.style.transform = 'translateY(' + (-y) + 'px)';
   }
   function homeKey(k) {
