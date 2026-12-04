@@ -237,8 +237,7 @@
   .htrack { position: relative; left: 68px; width: max-content; display: flex; gap: 16px; transition: transform .38s cubic-bezier(.2,.7,.2,1); }
   .htrack > * { flex: none; width: 304px; }   /* вариант 1: все карточки 304 (постер 171), видно 2 постера целиком и часть 3-го */
   .hrow { transition: opacity .2s linear; }
-  .hrow:not(.is-row-focused) { opacity: .55; }   /* вариант 1: галерея вне фокуса притушена, мета скрыта */
-  .hrow:not(.is-row-focused) .info, .hrow:not(.is-row-focused) .ttl, .hrow:not(.is-row-focused) .status { visibility: hidden; }
+  .hrow:not(.is-row-focused) { opacity: .55; }   /* вариант 1: галерея вне фокуса притушена; мета видна всегда */
   .htrack .hc { position: relative; }   /* хайлайты «Моё» в галерее Главной */
   /* мета «хотели посмотреть» (560:105497): favorite 12 + 13/16 medium, textColors.info */
   .status .want { display: flex; align-items: center; gap: 4px; color: var(--text-info); }
@@ -939,11 +938,12 @@
       hShift[hf.r] = reveal(hShift[hf.r] || 0, hf.i * (CARD + 16), CARD, 68);
       row.track.style.transform = 'translateX(' + (-hShift[hf.r]) + 'px)';
     }
-    hRows.forEach((x, r) => { x.w.classList.toggle('is-row-focused', r === hf.r); if (r !== hf.r) x.track.style.transform = 'translateX(' + (-(hShift[r] || 0)) + 'px)'; });
-    // галерея в фокусе — по центру экрана (как в «Постеры на главной»)
+    hRows.forEach((x, r) => { x.w.classList.toggle('is-row-focused', r === hf.r || (hf.r === -1 && r === 0)); /* с табов первая галерея уже активна */ if (r !== hf.r) x.track.style.transform = 'translateX(' + (-(hShift[r] || 0)) + 'px)'; });
+    // табы и 1-я галерея — одно положение; дальше галерея в фокусе встаёт заголовком на 32px от верха экрана
     let y = -HOME_SCROLL.cpb;
     if (hf.r === -1) y = -HOME_SCROLL.top;
-    else if (hf.r >= 0) { const w = hRows[hf.r].w; y = Math.max(-HOME_SCROLL.top, Math.min(472 + hrowsEl.offsetHeight + 40 - 540, 472 + w.offsetTop + w.offsetHeight / 2 - 270)); }
+    else if (hf.r === 0) y = -HOME_SCROLL.top;
+    else if (hf.r > 0) y = 472 + hRows[hf.r].w.offsetTop - 32;   // и у последних галерей тоже
     hpage.style.transform = 'translateY(' + (-y) + 'px)';
   }
   function homeKey(k) {
