@@ -158,7 +158,7 @@
   .side .block { position: absolute; left: 12px; top: 24px; width: 40px; height: 492px; }
   .side .logo { position: absolute; left: 0; top: 0; width: 40px; height: 40px; padding: 4px; }
   .side .logo img { width: 32px; height: 32px; display: block; }
-  .side .ctl { position: absolute; left: 0; top: 130px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }   /* mainItemGravityX start: пункт по ширине текста */   /* (492 − 5×40 − 4×8) / 2 = 130 — mainBlockGravityY center */
+  .side .ctl { position: absolute; left: 0; top: 154px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }   /* mainItemGravityX start: пункт по ширине текста */   /* (492 − 4×40 − 3×8) / 2 = 154 (пункт «Моё» скрыт) — mainBlockGravityY center */
   .side .bottom { position: absolute; left: 0; top: 452px; }
   /* Nebula organism.menuItem · style filled · typo medium · assetType icon / avatar */
   .mi { position: relative; width: 40px; height: 40px; border-radius: var(--r-pill); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); transition: background var(--dur), color var(--dur); }   /* unselectedIdleTitleTextColor; иконка — тем же цветом */
@@ -417,8 +417,8 @@
   const MENU = [
     { icon: 'Icon.svg', w: 12, h: 14, lb: 'Поиск' }, { icon: 'Icon1.svg', w: 14, h: 16, lb: 'Главная', go: 'home' },
     { icon: 'Icon2.svg', w: 16, h: 16, lb: 'ТВ' }, { icon: 'Icon3.svg', w: 16, h: 16, lb: 'Детям' },
-    { icon: 'Icon4.svg', w: 12, h: 16, lb: 'Моё', go: 'moe', dot: true },
-  ];
+    { icon: 'Icon4.svg', w: 12, h: 16, lb: 'Моё', go: 'moe', dot: true, hidden: true },   // пока скрыт из меню (не удалён): hidden: false вернёт
+  ].filter(m => !m.hidden);
 
   /* ---- DOM ---- */
   const $ = id => document.getElementById(id);
@@ -897,7 +897,7 @@
     { t: 'Самое интересное', hero: true },
     { t: 'Новое в избранном', posts: true },
     { t: 'Похоже на то, что ты смотришь', items: ['master', 'epid', 'pobeg', 'chern', 'dragon', 'holod', 'metod', 'grand'] },   // рекомендации — демо
-    { t: 'Буду смотреть', items: TABS[2].items },
+    { t: 'Хотели посмотреть', items: TABS[2].items },
     { t: 'История просмотров', items: TABS[4].items },
     { t: 'Тебя интересовало', items: ['sherlok', 'brigada', 'interny', 'lihach', 'sklif', 'friends', 'cheb', 'holop'] },
   ];
