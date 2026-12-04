@@ -303,6 +303,7 @@
   .proto button:hover { color: #fff; }
   .proto button.on { background: rgba(255,255,255,.16); color: #fff; }
   .moe-only, .cc-only { display: flex; flex-direction: column; }
+  .moe-only[hidden] { display: none; }   /* раздел «Моё» пока скрыт из UI: прототип открывается на Главной */
   .cc-only { display: none; }
   .is-cc .cc-only { display: flex; }
   .is-cc .moe-only { display: none; }
@@ -335,8 +336,8 @@
 <div class="hint"><b>← ↑ → ↓</b> навигация &nbsp;·&nbsp; <b>Enter</b> выбрать</div>
 <div class="proto">
   <div class="vt">Экран</div>
-  <div class="pg" id="pScreen"><button data-v="home">Главная</button><button data-v="moe" class="on">Моё</button><button data-v="cc">КК</button></div>
-  <div class="moe-only"><div class="vt">Режим «Моё»</div><div class="pg" id="pMode"><button data-v="std" class="on">ПП стандарт</button><button data-v="daily">ПП дейли</button></div></div>
+  <div class="pg" id="pScreen"><button data-v="home" class="on">Главная</button><button data-v="moe" hidden>Моё</button><button data-v="cc">КК</button></div>
+  <div class="moe-only" hidden><div class="vt">Режим «Моё»</div><div class="pg" id="pMode"><button data-v="std" class="on">ПП стандарт</button><button data-v="daily">ПП дейли</button></div></div>
   <div class="cc-only">
     <div class="vt">Карточка</div>
     <div class="pg" id="pKind"><button data-v="show" class="on">Шоу</button><button data-v="blog">Блогер</button></div>
@@ -1070,6 +1071,7 @@
   document.querySelectorAll('.ver button').forEach(b => b.addEventListener('click', () => { setVariant(+b.dataset.v); b.blur(); }));
   addEventListener('keydown', e => { if (V1 && (e.key === '1' || e.key === '2')) setVariant(+e.key); });
   setVariant(variant);
+  go('home');   // раздел «Моё» скрыт: старт — Главная (таб «Моё» внутри неё)
   window.__tv = { key, get f() { return f; } };
 })();
 </script>
