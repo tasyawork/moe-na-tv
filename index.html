@@ -50,7 +50,7 @@
   body { font-family: "iviSansBase", system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
 
   /* экран ТВ 960×540 — масштабируется под окно */
-  .stage { position: fixed; inset: 0 216px 32px 0; display: flex; align-items: center; justify-content: center; }   /* справа место под панель режимов */
+  .stage { position: fixed; inset: 0 0 32px 0; display: flex; align-items: center; justify-content: center; }   /* панель режимов скрыта — ТВ по центру (было: справа 216px) */
   .tv { position: relative; width: 960px; height: 540px; flex: none; background: var(--surface-page); color: var(--text-primary); overflow: hidden; transform-origin: center center; }
 
   .page { position: absolute; left: 0; top: 0; width: 960px; height: 1500px; transition: transform .38s cubic-bezier(.2,.7,.2,1); will-change: transform; }
@@ -1052,7 +1052,7 @@
 
   /* ---- масштаб под окно ---- */
   function fit() {
-    const s = Math.min((innerWidth - 216) / 960, (innerHeight - 32 - 16) / 540);   // справа — панель режимов
+    const s = Math.min((innerWidth - 32) / 960, (innerHeight - 32 - 16) / 540);   // панель режимов скрыта
     tv.style.transform = 'scale(' + s + ')';
     document.querySelector('.proto').style.left = tv.getBoundingClientRect().right + 16 + 'px';   // снаружи у правого края ТВ
   }
