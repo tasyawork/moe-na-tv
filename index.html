@@ -235,7 +235,10 @@
   /* заголовок галереи — blockHeader: titleTextColor tbilisi, typo headerXxsmall */
   .hrow .hh { position: absolute; left: 68px; top: 0; font: var(--typo-headerXxsmall); color: var(--text-primary); }
   .htrack { position: relative; left: 68px; width: max-content; display: flex; gap: 16px; transition: transform .38s cubic-bezier(.2,.7,.2,1); }
-  .htrack > * { flex: none; width: 304px; }   /* вариант 1: все карточки 304 (постер 171), видно 2 постера целиком и часть 3-го */
+  .htrack > * { flex: none; width: 304px; }
+  .htrack { align-items: flex-start; }
+  .htrack .kk .desc { height: auto; }   /* в галереях Главной описание до 3 строк; если строк меньше — блок меты ниже, соседние постеры не двигаются */
+  .htrack .kk .desc span { -webkit-line-clamp: 3; }   /* вариант 1: все карточки 304 (постер 171), видно 2 постера целиком и часть 3-го */
   .hrow { transition: opacity .2s linear; }
   .hrow:not(.is-row-focused) { opacity: .55; }   /* вариант 1: галерея вне фокуса притушена; мета видна всегда */
   .htrack .hc { position: relative; }   /* хайлайты «Моё» в галерее Главной */
@@ -500,10 +503,11 @@
       const poster16 = x => ((x.posters || []).find(q => q.content_format === 'Posters-3840x2160') || {}).url;
       // у шоу обложка — реальный кадр серии, у остальных — широкий постер
       const wide = x => { if (!p.sid) return poster16(x); const t = (x.thumbs || []).find(q => q.content_format === 'Thumb-640x480') || (x.thumbs || [])[0]; return t ? t.url + '/1280x720/' : poster16(x); };
-      let items;
+      let items, showDesc = '';
       if (p.sid) {
         const ci = await fetch(PAPI + 'compilationinfo/v7/?id=' + p.sid + '&' + PQ.slice(1)).then(r => r.json());
         const sn = ((ci.result || {}).seasons || []).slice(-1)[0];
+        showDesc = (ci.result || {}).synopsis || (ci.result || {}).short_description || '';
         items = await jget('videofromcompilation/v7/?id=' + p.sid + '&season=' + (sn ? sn.number : 1) + '&fields=id,title,posters,thumbs,episode,season,ivi_release_date,localizations,description,synopsis,short_description&fake=0&from=0&to=99');
       } else {
         const fields = 'id,title,object_type,ivi_release_date,posters,localizations,synopsis,short_description';
@@ -513,7 +517,7 @@
       const posts = items.filter(x => x.ivi_release_date && wide(x) && (p.sid || !p.query || !p.tag || x.title.includes(p.tag)))
         .map(x => ({
           title: p.tag && x.title.endsWith(' ' + p.tag) ? x.title.slice(0, -p.tag.length - 1).replace(/\.$/, '') : x.title,
-          date: x.ivi_release_date, cover: wide(x), dur: dur(x), desc: x.synopsis || x.short_description || x.description || (p.sid ? x.title || 'Серия ' + x.episode : ''),
+          date: x.ivi_release_date, cover: wide(x), dur: dur(x), desc: x.synopsis || x.short_description || x.description || (p.sid ? (x.title || 'Серия ' + x.episode) + '. ' + showDesc : ''),   // у серий шоу своего описания в API нет — добавляем описание шоу
           ep: p.sid ? p.n : '',   // у шоу в мете — название шоу, как у блогеров
           // у серии шоу нет описания: заголовок «Серия N», а в мете только «когда вышло»
           // у шоу всегда название выпуска (номер или название серии из API), в мете только «когда вышло»
