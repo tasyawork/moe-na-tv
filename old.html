@@ -308,7 +308,7 @@
 </style>
 </head>
 <body>
-<style>.verswitch{position:fixed;left:16px;top:16px;z-index:9;display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--surface-white8,#ffffff14);font:var(--typo-controlMedium,500 15px sans-serif)}.verswitch a{padding:8px 16px;border-radius:8px;color:var(--text-secondary,#a5a1b2);text-decoration:none}.verswitch a.on{background:var(--surface-white16,#ffffff29);color:var(--text-strong,#fff)}</style><nav class="verswitch"><a href="old.html" class="on">Старый</a><a href="./">Новый</a></nav>
+<style>.verswitch{position:fixed;left:0;top:0;width:184px;box-sizing:border-box;z-index:9;display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--surface-white8,#ffffff14);font:var(--typo-controlMedium,500 15px sans-serif)}.verswitch a{flex:1;text-align:center;padding:8px 0;border-radius:8px;color:var(--text-secondary,#a5a1b2);text-decoration:none}.verswitch a.on{background:var(--surface-white16,#ffffff29);color:var(--text-strong,#fff)}</style><nav class="verswitch"><a href="old.html" class="on">Старый</a><a href="./">Новый</a></nav>
 <div class="stage"><div class="tv" id="tv">
   <div class="page" id="page">
     <div class="ttl2">Моё</div>
@@ -1015,7 +1015,7 @@
   function fit() {
     const s = Math.min((innerWidth - 216) / 960, (innerHeight - 32 - 16) / 540);   // справа — панель режимов
     tv.style.transform = 'scale(' + s + ')';
-    document.querySelector('.proto').style.left = tv.getBoundingClientRect().right + 16 + 'px';   // снаружи у правого края ТВ
+    document.querySelector('.proto').style.left = tv.getBoundingClientRect().right + 16 + 'px'; { const r = tv.getBoundingClientRect(), v = document.querySelector('.verswitch'); v.style.left = r.right + 16 + 'px'; v.style.top = r.top + 'px'; }   // «Старый / Новый» — справа у верхнего края ТВ, в обоих вариантах одинаково   // снаружи у правого края ТВ
   }
   addEventListener('resize', fit); fit();
 
