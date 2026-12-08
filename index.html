@@ -942,7 +942,7 @@
     else {
       const row = hRows[hf.r], c = row.cards[hf.i];
       c.querySelector('.poster').classList.add('is-focus'); c.classList.add('is-sel');
-      hShift[hf.r] = reveal(hShift[hf.r] || 0, hf.i * (CARD + 16), CARD, 68);
+      hShift[hf.r] = Math.min(hf.i * (CARD + 16), Math.max(0, row.track.scrollWidth - (960 - 68 * 2)));   // фокус стоит на 1-й позиции, едут постеры; в конце последний постер прижат вправо (68px), и фокус идёт по позициям
       row.track.style.transform = 'translateX(' + (-hShift[hf.r]) + 'px)';
     }
     hRows.forEach((x, r) => { x.w.classList.toggle('is-row-focused', r === hf.r || (hf.r === -1 && r === 0)); /* с табов первая галерея уже активна */ if (r !== hf.r) x.track.style.transform = 'translateX(' + (-(hShift[r] || 0)) + 'px)'; });
