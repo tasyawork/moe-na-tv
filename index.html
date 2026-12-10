@@ -903,11 +903,12 @@
   const HOME_MOE = 3;
   const HOME_MOE_ROWS = [
     { t: 'Самое интересное', hero: true },
+    { t: 'Буду смотреть', items: TABS[2].items },
     { t: 'Новое в избранном', posts: true },
     { t: 'Похоже на то, что ты смотришь', items: ['master', 'epid', 'pobeg', 'chern', 'dragon', 'holod', 'metod', 'grand'] },   // рекомендации — демо
-    { t: 'Буду смотреть', items: TABS[2].items },
     { t: 'История просмотров', items: TABS[4].items },
     { t: 'Тебя интересовало', items: ['sherlok', 'brigada', 'interny', 'lihach', 'sklif', 'friends', 'cheb', 'holop'] },
+    HOME_ROWS[0],   // «Продолжить просмотр» — как на Ленте
   ];
   const hrowsEl = el('div', 'hrows'); hpage.appendChild(hrowsEl);
   const buildRows = (rows, hidden) => rows.map((row, r) => {
